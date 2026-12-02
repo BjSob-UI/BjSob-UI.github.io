@@ -585,6 +585,22 @@ footer .jp { font-family: var(--jp); }
 @keyframes flash { 30% { opacity: 1; } }
 .intro-skip { position: absolute; right: 18px; bottom: 16px; z-index: 3; font-family: var(--mono); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); animation: mark-in .4s .3s both; }
 @keyframes intro-gone { to { visibility: hidden; } }
+/* the intro waits for an Enter tap: that tap is what lets the browser start the music with the cut */
+.intro.gate { pointer-events: auto; cursor: pointer; }
+.intro.gate, .intro.gate .half, .intro.gate .blade, .intro.gate .flash { animation-play-state: paused; }
+.intro-enter {
+  position: absolute; left: 50%; bottom: 14vh; z-index: 3; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px; border-radius: 999px; cursor: pointer; white-space: nowrap; outline-offset: 4px;
+  font-family: var(--mono); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ink, #0b0b0b); background: var(--accent); border: 0; box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .5);
+  animation: mark-in .5s .5s both, enter-pulse 2.2s 1.2s ease-in-out infinite; transition: opacity .25s, transform .25s;
+}
+.intro-enter:hover { transform: translateX(-50%) scale(1.04); }
+.intro-enter svg { width: 16px; height: 16px; }
+.intro-enter small { font-size: .62rem; letter-spacing: .14em; opacity: .7; }
+@keyframes enter-pulse { 50% { box-shadow: 0 0 0 12px rgba(var(--accent-rgb), 0); } 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .45); } }
+.intro:not(.gate) .intro-enter { opacity: 0; pointer-events: none; }
+.intro.gate .intro-skip { opacity: 0; }
 .intro.skip, .intro.skip * { animation-duration: .01s !important; animation-delay: 0s !important; }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 
@@ -631,10 +647,11 @@ footer .jp { font-family: var(--jp); }
 </style>
 </head>
 <body>
-<div class="intro" id="intro" aria-hidden="true">
+<div class="intro gate" id="intro">
   <div class="half a"><div class="intro-mark"><span class="seal">匠</span><b>Benedict John Soberano</b><small>Database craftsman</small></div></div>
   <div class="half b"><div class="intro-mark"><span class="seal">匠</span><b>Benedict John Soberano</b><small>Database craftsman</small></div></div>
   <div class="flash"></div><div class="blade"></div>
+  <button class="intro-enter" type="button" id="intro-enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Enter <small>with music</small></button>
   <span class="intro-skip">Click to skip</span>
 </div>
 <script>
@@ -1310,9 +1327,18 @@ var FORM_ENDPOINT = '';
 /* ---------- intro: click or press a key to skip ---------- */
 (function () {
   var intro = document.getElementById('intro'); if (!intro) return;
-  function skip() { intro.classList.add('skip'); window.removeEventListener('keydown', skip); }
-  intro.addEventListener('click', skip); window.addEventListener('keydown', skip);
-  setTimeout(function () { window.removeEventListener('keydown', skip); }, 2200);
+  var entered = false;
+  function skip() { intro.classList.add('skip'); window.removeEventListener('keydown', key); }
+  /* first tap or key: enter (starts the music and the cut); a second one skips the rest */
+  function enter() {
+    if (entered) { skip(); return; }
+    entered = true; intro.classList.remove('gate'); intro.setAttribute('aria-hidden', 'true');
+    setTimeout(function () { window.removeEventListener('keydown', key); }, 2200);
+  }
+  function key(e) { if (e.key === 'Tab' || (e.target && e.target.id === 'intro-enter' && (e.key === 'Enter' || e.key === ' '))) return; enter(); }   /* the button's own click handles Enter/Space */
+  intro.addEventListener('click', enter); window.addEventListener('keydown', key);
+  if (getComputedStyle(intro).display === 'none') entered = true;   /* reduced motion: no intro at all */
+  var eb = document.getElementById('intro-enter'); if (eb && !entered) { try { eb.focus({ preventScroll: true }); } catch (e) {} }
 })();
 
 /* ---------- screenshot viewer ---------- */
@@ -1627,425 +1653,62 @@ var FORM_ENDPOINT = '';
     tipTimer = setTimeout(function () { tip.classList.remove('show'); }, 1800);
   });
 
-  /* ---------- background music: original pieces generated live with Web Audio ----------
-     Plucked koto and shamisen, shakuhachi and bamboo flute, taiko, conch horn, strings, choir,
-     wind and water. One piece per theme; no audio files and no borrowed melodies. */
+  /* ---------- background music: one track per theme, crossfaded through Web Audio ----------
+     The <audio> elements stream the files; each runs through its own gain node so switching
+     themes fades the old track out while the new one fades in (this works on iPhone too). */
   function makeMusic(ctx, dest) {
-    var SR = ctx.sampleRate;
-    var IN = [0, 1, 5, 7, 8];          /* miyako-bushi: the dark, classic Japanese scale */
-    var YO = [0, 2, 5, 7, 9];          /* folk scale: brighter, for the harvest piece */
-    var RYUKYU = [0, 4, 5, 7, 11];     /* Okinawan scale: sunny and open */
-    var KUMOI = [0, 2, 3, 7, 9];       /* kumoi: wistful, moonlit */
-    var noise = (function () {
-      var b = ctx.createBuffer(1, SR * 2, SR), d = b.getChannelData(0);
-      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      return b;
-    })();
-    var hallBuf = (function (sec, decay, pre) {   /* stereo hall with a short pre-delay */
-      var len = (SR * sec) | 0, p = (SR * pre) | 0, b = ctx.createBuffer(2, len, SR);
-      for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = p; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - (i - p) / (len - p), decay); }
-      return b;
-    })(4.2, 2.7, .025);
-    var sawariCurve = (function () { var n = 1024, c = new Float32Array(n); for (var i = 0; i < n; i++) { var x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(2.6 * x); } return c; })();
-    var fluteWave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, .32, .14, .06, .03]));
-    var fueWave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, .5, .3, .16, .08]));
-
-    var master = ctx.createGain(); master.gain.value = 0;
-    var comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
-    master.connect(comp); comp.connect(dest);
-
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function hum() { return rnd(-.007, .007); }   /* a player's tiny timing differences */
-    function chance(p) { return Math.random() < p; }
-    function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-    function deg(root, scale, d) { var L = scale.length, o = Math.floor(d / L), i = ((d % L) + L) % L; return root + 12 * o + scale[i]; }
-    function stopAll(nodes, t) { for (var i = 0; i < nodes.length; i++) nodes[i].stop(t); }
-    function panTo(out, x) {   /* one shared panner per position per destination, instead of one per note */
-      if (!ctx.createStereoPanner) return out;
-      var q = Math.round(Math.max(-1, Math.min(1, x)) * 10) / 10, c = out.__pan || (out.__pan = {});
-      if (!c[q]) { c[q] = ctx.createStereoPanner(); c[q].pan.value = q; c[q].connect(out); }
-      return c[q];
+    var SRC = { gold: 'music/gold.mp3', silver: 'music/silver.mp3', green: 'music/green.mp3', red: 'music/red.mp3' };
+    var VOL = 0.55, tracks = {}, cur = null, on = false;
+    function track(name) {
+      if (tracks[name]) return tracks[name];
+      var el = new Audio(); el.src = SRC[name]; el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+      var g = ctx.createGain(); g.gain.value = 0; g.connect(dest);
+      /* Opened straight from a folder (file://), browsers silence audio routed through Web Audio,
+         so there the element's own volume does the fading instead. */
+      var routed = false;
+      if (location.protocol !== 'file:') { try { ctx.createMediaElementSource(el).connect(g); routed = true; } catch (e) {} }
+      if (!routed) el.volume = 0;
+      return (tracks[name] = { el: el, g: g, routed: routed, timer: null, vt: null });
     }
-    function fx(out, key, make) { var c = out.__fx || (out.__fx = {}); return c[key] || (c[key] = make()); }
-    function chord(root, set, shift) { return set.map(function (x) { return root + x + (shift || 0); }); }
-
-    /* ----- plucked strings: Karplus-Strong, rendered once per note and reused ----- */
-    var ksCache = {};
-    function ks(m, bright, decay, secs) {
-      var key = m + '|' + bright + '|' + decay;
-      if (ksCache[key]) return ksCache[key];
-      var N = Math.max(2, Math.round(SR / mtof(m) - .5)), len = (SR * secs) | 0, b = ctx.createBuffer(1, len, SR), y = b.getChannelData(0), i, lp = 0, mean = 0, pk = 0;
-      for (i = 0; i < N; i++) { lp += bright * ((Math.random() * 2 - 1) - lp); y[i] = lp; mean += lp; }
-      mean /= N; for (i = 0; i < N; i++) y[i] -= mean;
-      for (i = N; i < len; i++) y[i] = decay * .5 * (y[i - N] + (i - N - 1 >= 0 ? y[i - N - 1] : 0));
-      for (i = 0; i < Math.min(len, N * 6); i++) pk = Math.max(pk, Math.abs(y[i]));
-      if (pk > 0) for (i = 0; i < len; i++) y[i] /= pk;
-      return (ksCache[key] = b);
-    }
-    function koto(out, t, m, v, p, bend) {
-      var src = ctx.createBufferSource(); src.buffer = ks(m, .55, .9965, 2.8);
-      src.playbackRate.setValueAtTime(1.012, t); src.playbackRate.exponentialRampToValueAtTime(1, t + .05);
-      if (bend) { src.playbackRate.setValueAtTime(1, t + .28); src.playbackRate.linearRampToValueAtTime(Math.pow(2, bend / 12), t + .46); }
-      var body = fx(out, 'koto', function () { var b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = 280; b.Q.value = 1.1; b.gain.value = 4; b.connect(out); return b; });
-      var g = ctx.createGain(); g.gain.value = v;
-      src.connect(g); g.connect(panTo(body, p == null ? rnd(-.35, .35) : p));
-      src.start(t); src.stop(t + 2.8);
-    }
-    function grace(out, t, m, lower, v, p) { koto(out, t - .07, lower, v * .55, p); koto(out, t, m, v, p); }
-    function gliss(out, t, root, sc, from, to, gap, v) {   /* sararin: a quick sweep across the strings */
-      var dir = to > from ? 1 : -1, n = 0;
-      for (var d = from; dir > 0 ? d <= to : d >= to; d += dir, n++) koto(out, t + n * gap, deg(root, sc, d), v * (.7 + .3 * n / Math.abs(to - from)), -.6 + 1.2 * n / Math.abs(to - from));
-    }
-    function shamisen(out, t, m, v, p) {
-      var chain = fx(out, 'sham', function () {
-        var sh = ctx.createWaveShaper(), hp = ctx.createBiquadFilter(), buzz = ctx.createBiquadFilter();
-        sh.curve = sawariCurve; hp.type = 'highpass'; hp.frequency.value = 160;
-        buzz.type = 'peaking'; buzz.frequency.value = 2600; buzz.Q.value = 1.4; buzz.gain.value = 7;
-        sh.connect(hp); hp.connect(buzz); buzz.connect(out); return sh;
-      });
-      var src = ctx.createBufferSource(), snap = ctx.createBufferSource(), g = ctx.createGain(), sg = ctx.createGain();
-      src.buffer = ks(m, .95, .99, 1.1); snap.buffer = SNAP; g.gain.value = v * .7; sg.gain.value = v * .25;
-      var d = panTo(chain, p == null ? .25 : p);
-      src.connect(g); g.connect(d); snap.connect(sg); sg.connect(d);
-      src.start(t); snap.start(t);
-    }
-
-    function sanshin(out, t, m, v, p) {   /* Okinawan three-string: rounder than shamisen, a nail-plucked click */
-      var body = fx(out, 'sanshin', function () { var b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = 420; b.Q.value = 1.2; b.gain.value = 5; b.connect(out); return b; });
-      var src = ctx.createBufferSource(), snap = ctx.createBufferSource(), g = ctx.createGain(), sg = ctx.createGain();
-      src.buffer = ks(m, .78, .994, 1.5); snap.buffer = SNAP; g.gain.value = v; sg.gain.value = v * .18;
-      src.playbackRate.setValueAtTime(1.008, t); src.playbackRate.exponentialRampToValueAtTime(1, t + .04);
-      var d = panTo(body, p == null ? -.2 : p);
-      src.connect(g); g.connect(d); snap.connect(sg); sg.connect(d); src.start(t); snap.start(t);
-    }
-    function tremolo(out, t, m, v, secs, rate, p) {   /* tsugaru-style rapid picking on one note */
-      var n = Math.max(2, Math.round(secs * rate));
-      for (var j = 0; j < n; j++) shamisen(out, t + j / rate, m, v * (j === 0 ? 1 : .55 + .25 * Math.sin(j / n * Math.PI)), p);
-    }
-
-    /* ----- breath: shakuhachi (dark, airy) and fue (bright festival flute) ----- */
-    function flute(out, t, m, v, len, opt) {
-      opt = opt || {};
-      var fr = mtof(m), o = ctx.createOscillator(), g = ctx.createGain();
-      o.setPeriodicWave(opt.fue ? fueWave : fluteWave);
-      o.frequency.setValueAtTime(fr * (opt.fue ? .985 : .95), t); o.frequency.exponentialRampToValueAtTime(fr, t + (opt.fue ? .08 : .24));
-      if (opt.meri) { o.frequency.setValueAtTime(fr, t + len * .62); o.frequency.exponentialRampToValueAtTime(fr * .944, t + len * .95); }
-      var lfo = ctx.createOscillator(), depth = ctx.createGain();
-      lfo.frequency.value = opt.fue ? rnd(5.8, 6.6) : rnd(4.4, 5.4);
-      depth.gain.setValueAtTime(0, t); depth.gain.setValueAtTime(0, t + len * .35); depth.gain.linearRampToValueAtTime(fr * (opt.fue ? .01 : .017), t + len * .75);
-      lfo.connect(depth); depth.connect(o.frequency);
-      var att = opt.fue ? .05 : .16;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.setValueAtTime(v, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len);
-      var n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), ng = ctx.createGain();
-      n.buffer = noise; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = fr * 1.6; bp.Q.value = .9; hp.type = 'highpass'; hp.frequency.value = 500;
-      var br = opt.fue ? .25 : .5;   /* shakuhachi carries far more breath */
-      ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(v * br * 1.6, t + .05); ng.gain.linearRampToValueAtTime(v * br * .35, t + .3); ng.gain.setValueAtTime(v * br * .35, t + len * .7); ng.gain.linearRampToValueAtTime(0, t + len);
-      var dest2 = panTo(out, opt.pan == null ? -.2 : opt.pan);
-      o.connect(g); g.connect(dest2); n.connect(bp); bp.connect(hp); hp.connect(ng); ng.connect(dest2);
-      o.start(t); lfo.start(t); n.start(t, Math.random()); stopAll([o, lfo, n], t + len + .05);
-    }
-
-    /* ----- percussion, rendered once into buffers so each hit costs almost nothing ----- */
-    function render(len, f) { var b = ctx.createBuffer(1, (SR * len) | 0, SR), y = b.getChannelData(0); f(y); return b; }
-    var HITS = [0, 1, 2].map(function (size) {
-      var base = size === 2 ? 50 : size === 1 ? 82 : 190, decay = size === 2 ? 1.3 : size === 1 ? .55 : .14;
-      var fc = size === 2 ? 600 : size === 1 ? 1400 : 4200, a = 1 - Math.exp(-2 * Math.PI * fc / SR), nAmt = (size === 0 ? .9 : .6) / Math.sqrt(a) * .35;
-      var nDec = decay * (size === 0 ? .6 : .3);
-      return render(decay + .05, function (y) {
-        var p1 = 0, p2 = 0, lp = 0;
-        for (var i = 0; i < y.length; i++) {
-          var tt = i / SR, f = base * (1 + 1.3 * Math.exp(-tt / .022));
-          p1 += 2 * Math.PI * f / SR; p2 += 2 * Math.PI * f * 1.58 / SR; lp += a * ((Math.random() * 2 - 1) - lp);
-          var att = Math.min(1, tt / .002);
-          y[i] = att * (Math.sin(p1) * Math.exp(-tt * 6.9 / decay) + .35 * Math.sin(p2) * Math.exp(-tt * 6.9 / (decay * .45)) + nAmt * lp * Math.exp(-tt * 6.9 / nDec));
-        }
-      });
-    });
-    var CLACK = render(.09, function (y) { for (var i = 0; i < y.length; i++) { var tt = i / SR; y[i] = (Math.sin(2 * Math.PI * 2150 * tt) * .75 + (Math.random() * 2 - 1) * .25) * Math.exp(-tt / .011); } });
-    var KANE = render(.3, function (y) {   /* atarigane: the bright clink of a festival hand gong */
-      var P = [[1870, 1, .09], [2980, .6, .06], [4460, .4, .04], [6120, .2, .03]];
-      for (var i = 0; i < y.length; i++) { var tt = i / SR, v = 0; for (var j = 0; j < P.length; j++) v += P[j][1] * Math.sin(2 * Math.PI * P[j][0] * tt) * Math.exp(-tt / P[j][2]); y[i] = .5 * v + (Math.random() * 2 - 1) * .3 * Math.exp(-tt / .004); }
-    });
-    var CHAPPA = render(.6, function (y) {   /* chappa: small hand cymbals */
-      var prev = 0;
-      for (var i = 0; i < y.length; i++) { var tt = i / SR, n = Math.random() * 2 - 1, hp = n - prev; prev = n; y[i] = (hp * .55 + .25 * Math.sin(2 * Math.PI * 3400 * tt) * Math.sin(2 * Math.PI * 517 * tt)) * Math.exp(-tt / .14); }
-    });
-    var SNAP = render(.04, function (y) { var prev = 0; for (var i = 0; i < y.length; i++) { var n = Math.random() * 2 - 1; y[i] = (n - prev) * Math.exp(-i / SR / .006); prev = n; } });
-    function hitAt(out, buf, t, v, p, rate) { var src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; if (rate) src.playbackRate.value = rate; g.gain.value = v; src.connect(g); g.connect(panTo(out, p)); src.start(t); }
-    function sanba(out, t, v, p) {   /* Okinawan castanets: a quick ka-ra-ka */
-      hitAt(out, CLACK, t, v, p == null ? .5 : p, 1.5); hitAt(out, CLACK, t + .035, v * .6, p == null ? .5 : p, 1.6); hitAt(out, CLACK, t + .07, v * .8, p == null ? .5 : p, 1.45);
-    }
-    function kane(out, t, v, p) { hitAt(out, KANE, t, v, p == null ? .45 : p); }
-    function chappa(out, t, v, p) { hitAt(out, CHAPPA, t, v, p == null ? -.45 : p); }
-    function furin(out, t, v) {   /* a glass wind chime */
-      var fr = rnd(2100, 3300), d = panTo(out, rnd(-.8, .8));
-      [[1, 1, 2.6], [2.42, .35, 1.4], [4.07, .15, .7]].forEach(function (q) {
-        var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = fr * q[0];
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * q[1], t + .003); g.gain.exponentialRampToValueAtTime(.0003, t + q[2]);
-        o.connect(g); g.connect(d); o.start(t); o.stop(t + q[2] + .05);
-      });
-    }
-    function taiko(out, t, v, size, p) { hitAt(out, HITS[size], t, v, p == null ? 0 : p); }   /* size 2: odaiko, 1: chu-daiko, 0: shime-daiko */
-    function clack(out, t, v, p) { hitAt(out, CLACK, t, v * 1.4, p == null ? .4 : p); }   /* hyoshigi wooden clappers */
-    function bell(out, t, m, v) {
-      var fr = mtof(m), d = panTo(out, rnd(-.5, .5));
-      [[1, 1, 5], [2.76, .45, 3], [5.4, .25, 1.6], [8.93, .12, .9]].forEach(function (p) {
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = fr * p[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + .005); g.gain.exponentialRampToValueAtTime(.0003, t + p[2]);
-        o.connect(g); g.connect(d); o.start(t); o.stop(t + p[2] + .05);
-      });
-    }
-
-    /* ----- sustained layers ----- */
-    function horn(out, t, m, v, len) {   /* horagai conch call: a rough, rising horn */
-      var fr = mtof(m), os = [], f = ctx.createBiquadFilter(), g = ctx.createGain();
-      f.type = 'lowpass'; f.Q.value = 4; f.frequency.setValueAtTime(250, t); f.frequency.linearRampToValueAtTime(1300, t + len * .4); f.frequency.linearRampToValueAtTime(400, t + len);
-      ['sawtooth', 'square'].forEach(function (ty, i) {
-        var o = ctx.createOscillator(); o.type = ty; o.detune.value = i ? 8 : -8;
-        o.frequency.setValueAtTime(fr * .89, t); o.frequency.exponentialRampToValueAtTime(fr, t + .45);
-        var og = ctx.createGain(); og.gain.value = i ? .4 : 1; o.connect(og); og.connect(f); os.push(o);
-      });
-      var vib = ctx.createOscillator(), vd = ctx.createGain(); vib.frequency.value = 4.6; vd.gain.value = 9; vib.connect(vd); os.forEach(function (o) { vd.connect(o.detune); }); os.push(vib);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .4); g.gain.setValueAtTime(v, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len);
-      f.connect(g); g.connect(panTo(out, -.1)); os.forEach(function (o) { o.start(t); }); stopAll(os, t + len + .05);
-    }
-    function strings(out, t, tones, v, len, trem) {
-      var f = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), g = ctx.createGain(), os = [];
-      f.type = 'lowpass'; f.Q.value = .5; f.frequency.setValueAtTime(650, t); f.frequency.linearRampToValueAtTime(1700, t + len * .5); f.frequency.linearRampToValueAtTime(850, t + len);
-      hp.type = 'highpass'; hp.frequency.value = 80;
-      var vib = ctx.createOscillator(), vd = ctx.createGain(); vib.frequency.value = 5.2; vd.gain.value = 6; vib.connect(vd); os.push(vib);
-      tones.forEach(function (m, ti) {
-        [-11, 0, 11].forEach(function (cents, vi) {
-          var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = cents + rnd(-3, 3);
-          vd.connect(o.detune); var pn = panTo(f, (vi - 1) * .55 + (ti - tones.length / 2) * .08); o.connect(pn); os.push(o);
-        });
-      });
-      var att = Math.min(1.8, len * .35);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.setValueAtTime(v, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len);
-      f.connect(hp);
-      if (trem) {
-        var tr = ctx.createOscillator(), td = ctx.createGain(), tg = ctx.createGain();
-        tr.frequency.value = 11; td.gain.value = .45; tg.gain.value = .55; tr.connect(td); td.connect(tg.gain); hp.connect(tg); tg.connect(g); os.push(tr);
-      } else hp.connect(g);
-      g.connect(out); os.forEach(function (o) { o.start(t); }); stopAll(os, t + len + .05);
-    }
-    function choir(out, t, tones, v, len) {
-      var g = ctx.createGain(), mix = ctx.createGain(), os = [];
-      mix.gain.value = 1.4;
-      [[730, 9, 1], [1090, 11, .5], [2440, 14, .22]].forEach(function (fm) {
-        var bp = ctx.createBiquadFilter(), bg = ctx.createGain(); bp.type = 'bandpass'; bp.frequency.value = fm[0]; bp.Q.value = fm[1]; bg.gain.value = fm[2] * 3;
-        mix.connect(bp); bp.connect(bg); bg.connect(g);
-      });
-      var lp = ctx.createBiquadFilter(), body = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 900; body.gain.value = .35; mix.connect(lp); lp.connect(body); body.connect(g);
-      tones.forEach(function (m) {
-        [-7, 7].forEach(function (cents) {
-          var o = ctx.createOscillator(), vib = ctx.createOscillator(), vd = ctx.createGain();
-          o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = cents;
-          vib.frequency.value = rnd(4.5, 5.8); vd.gain.value = rnd(8, 14); vib.connect(vd); vd.connect(o.detune);
-          o.connect(mix); os.push(o, vib);
-        });
-      });
-      var att = Math.min(2.2, len * .4);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.setValueAtTime(v, t + len * .65); g.gain.linearRampToValueAtTime(0, t + len);
-      g.connect(out); os.forEach(function (o) { o.start(t); }); stopAll(os, t + len + .05);
-    }
-    function drone(out, t, m, v, len) {
-      var fr = mtof(m), f = ctx.createBiquadFilter(), g = ctx.createGain(), os = [];
-      f.type = 'lowpass'; f.frequency.value = 380; f.Q.value = .7;
-      [[0, 'sawtooth', .5, -6], [7, 'sawtooth', .3, 5], [0, 'sine', 1.2, 0]].forEach(function (p) {
-        var o = ctx.createOscillator(), og = ctx.createGain(); o.type = p[1]; o.frequency.value = fr * Math.pow(2, p[0] / 12); o.detune.value = p[3];
-        og.gain.value = p[2]; o.connect(og); og.connect(f); os.push(o);
-      });
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(2.5, len * .3)); g.gain.setValueAtTime(v, t + len * .75); g.gain.linearRampToValueAtTime(0, t + len);
-      f.connect(g); g.connect(out); os.forEach(function (o) { o.start(t); }); stopAll(os, t + len + .05);
-    }
-
-    /* ----- ambience: wind through the valley, water drops ----- */
-    function wind(sess, level, centre) {
-      var t = ctx.currentTime;
-      [-.7, .7].forEach(function (p, i) {
-        var n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), ld = ctx.createGain(), amp = ctx.createOscillator(), ad = ctx.createGain();
-        n.buffer = noise; n.loop = true; bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.value = centre * (i ? 1.3 : 1);
-        lfo.frequency.value = i ? .061 : .083; ld.gain.value = centre * .55; lfo.connect(ld); ld.connect(bp.frequency);
-        amp.frequency.value = i ? .097 : .13; ad.gain.value = level * .7; g.gain.value = level; amp.connect(ad); ad.connect(g.gain);
-        n.connect(bp); bp.connect(g); g.connect(panTo(sess.g, p));
-        n.start(t, Math.random() * 1.5); lfo.start(t); amp.start(t); sess.amb.push(n, lfo, amp);
-      });
-    }
-    function drop(out, t, v) {
-      var o = ctx.createOscillator(), g = ctx.createGain(), f = rnd(900, 1700);
-      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.3, t + .05);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + .13);
-      o.connect(g); g.connect(panTo(out, rnd(-.8, .8))); o.start(t); o.stop(t + .16);
-    }
-
-    /* ----- melodic memory: a short motif repeated with small changes ----- */
-    function motif(steps, density, lo, hi, every) {
-      var m = [], d = Math.round(rnd(lo, hi));
-      for (var s = 0; s < steps; s += every) if (s === 0 || chance(density)) { d = Math.max(lo, Math.min(hi, d + Math.round(rnd(-2.4, 2.4)))); m.push([s, d]); }
-      return m;
-    }
-    function vary(m, lo, hi) { return m.map(function (e) { return chance(.25) ? [e[0], Math.max(lo, Math.min(hi, e[1] + (chance(.5) ? 1 : -1)))] : e; }); }
-    function phrase(startMax, lo, hi, lens) {   /* a few long breaths for the flute */
-      var out = [], pos = (rnd(0, startMax + 1) | 0) * 2, d = (rnd(lo, hi) | 0);
-      for (var n = 0; n < 3 && pos < 28; n++) { var L = lens[(Math.random() * lens.length) | 0]; out.push([pos, d, L, chance(.4)]); pos += L + (chance(.45) ? 2 : 0); d = Math.max(lo, Math.min(hi, d + (chance(.5) ? 1 : -1) * ((rnd(1, 3)) | 0))); }
-      return out;
-    }
-
-    /* ----- the four pieces. play(k, t, s, out): k counts 16th notes, s = seconds per 16th ----- */
-    function line(L, i, fn) { for (var n = 0; n < L.length; n++) if (L[n][0] === i) fn(L[n][1], L[n][2], n); }   /* L: [step, degree, length] */
-    var MOODS = {
-      green: {   /* golden shore: Okinawan island swing. Sanshin hook, flute answers, castanets and hand drums */
-        bpm: 116, root: 60, scale: RYUKYU, wet: .3, lvl: 1.35,
-        amb: function (sess) { wind(sess, .008, 1400); },
-        O1: [[0, 5, 2], [2, 6, 2], [4, 7, 2], [6, 6, 2], [8, 5, 4], [12, 3, 2], [14, 4, 2], [16, 5, 2], [18, 4, 2], [20, 3, 2], [22, 2, 2], [24, 1, 4], [28, 2, 2], [30, 3, 2]],
-        O2: [[0, 5, 2], [2, 6, 2], [4, 7, 2], [6, 8, 2], [8, 9, 4], [12, 8, 2], [14, 7, 2], [16, 6, 2], [18, 5, 2], [20, 4, 2], [22, 3, 2], [24, 5, 8]],
-        play: function (k, t, s, out) {
-          var r = this.root, sc = this.scale, i = k % 32, ph = Math.floor(k / 32) % 8, cyc = Math.floor(k / 256);
-          var sw = (k % 4 === 2) ? s * .33 : 0, T = t + sw;   /* swing: every off-beat eighth leans late */
-          var ROOTS = [0, 5, 7, 0], cr = ROOTS[(k / 32 | 0) % 4];
-          var L = ph % 2 ? this.O2 : this.O1;
-          line(L, i, function (d, len) {
-            var m = deg(r, sc, d), tt = T + hum();
-            if (ph === 4 || ph === 5) {   /* call and response: sanshin asks, the flute answers */
-              if (i < 16) sanshin(out, tt, m, .3);
-              else flute(out, tt, m + 12, .07, len * s * .9 + .05, { fue: true, pan: .35 });
-            } else sanshin(out, tt, m, .3);
-            if (ph >= 6 && len >= 2) flute(out, tt, m + 12, .05, len * s * .9, { fue: true, pan: .35 });
-            if (cyc % 2 && ph >= 2 && ph < 4 && len >= 4) koto(out, tt, m - 12, .12, .3);
-          });
-          if (k % 4 === 0) koto(out, T + hum(), r - 12 + cr + [0, 7, 12, 7][(k / 4) % 4], .17, -.4);
-          if (k % 8 === 6) sanba(out, T, .12);
-          if (k % 128 === 0) chappa(out, t, .15);
-          if (k % 16 === 0 || k % 16 === 10) taiko(out, T, .34, 1, -.1);
-          var SH = [1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1];
-          if (SH[k % 16]) taiko(out, T, k % 8 === 0 ? .22 : .12, 0, .3);
-          if (ph === 7 && i >= 28) taiko(out, T, .18 + (i - 28) * .05, 0, -.2);   /* little roll into the next round */
-          if (ph >= 2 && k % 32 === 0) strings(out, t, chord(r - 12 + cr, [0, 4, 7, 12]), .014, s * 32 + .8);
-        }
-      },
-      silver: {   /* moonlit dance: built like the harvest piece, in the wistful kumoi scale with a shakuhachi colour */
-        bpm: 104, root: 62, scale: KUMOI, wet: .38, lvl: 1.3,
-        amb: function (sess) { wind(sess, .007, 900); },
-        D1: [[0, 5, 2], [2, 6, 1], [3, 5, 1], [4, 4, 2], [6, 3, 2], [8, 4, 2], [10, 5, 2], [12, 7, 4], [16, 6, 2], [18, 5, 2], [20, 4, 2], [22, 3, 1], [23, 4, 1], [24, 5, 6], [30, 3, 2]],
-        D2: [[0, 5, 2], [2, 6, 1], [3, 5, 1], [4, 4, 2], [6, 3, 2], [8, 4, 2], [10, 5, 2], [12, 8, 4], [16, 7, 2], [18, 6, 2], [20, 5, 2], [22, 4, 1], [23, 3, 1], [24, 2, 8]],
-        play: function (k, t, s, out) {
-          var r = this.root, sc = this.scale, i = k % 32, ph = Math.floor(k / 32) % 8;
-          var ROOTS = [0, -3, -5, -2], cr = ROOTS[(k / 32 | 0) % 4];
-          if (k % 32 === 0) strings(out, t, chord(r - 12 + cr, [0, 7, 12]), .018, s * 32 + 1);
-          line(ph % 2 ? this.D2 : this.D1, i, function (d, len) {
-            var m = deg(r, sc, d), tt = t + hum();
-            if (ph < 2) koto(out, tt, m, .24, .2); else shamisen(out, tt, m, .22, .25);
-            if (ph >= 4 && len >= 2) flute(out, tt, m, .1, len * s + .05, { pan: -.3 });
-          });
-          if (k % 4 === 0) koto(out, t + hum(), r - 12 + cr + [0, 7, 12, 7][(k / 4) % 4], .16, -.4);
-          var SH = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1];
-          if (ph >= 2 && SH[k % 16]) taiko(out, t, k % 4 === 0 ? .3 : .17, 0, .3);
-          if (k % 16 === 0 || (k % 16 === 10 && ph >= 2)) taiko(out, t, .4, 1, -.1);
-          if (k % 8 === 4) clack(out, t, .09);
-          if (ph === 7 && i >= 28) taiko(out, t, .2 + (i - 28) * .05, 0, -.2);
-          if (k % 256 === 128) choir(out, t, chord(r - 12, [0, 7, 12, 14]), .035, s * 64);
-        }
-      },
-      gold: {   /* harvest festival: a bouncing hook on koto, then shamisen, then joined by the fue */
-        bpm: 104, root: 67, scale: YO, wet: .36, lvl: 1.3,
-        amb: function (sess) { wind(sess, .008, 1200); },
-        H1: [[0, 5, 2], [2, 5, 1], [3, 4, 1], [4, 3, 2], [6, 4, 2], [8, 5, 2], [10, 7, 2], [12, 6, 2], [14, 5, 2], [16, 4, 2], [18, 3, 2], [20, 2, 2], [22, 3, 2], [24, 4, 4], [28, 3, 2], [30, 2, 2]],
-        H2: [[0, 5, 2], [2, 5, 1], [3, 4, 1], [4, 3, 2], [6, 4, 2], [8, 5, 2], [10, 7, 2], [12, 8, 2], [14, 7, 2], [16, 6, 2], [18, 5, 2], [20, 4, 2], [22, 3, 2], [24, 5, 8]],
-        play: function (k, t, s, out) {
-          var r = this.root, sc = this.scale, i = k % 32, ph = Math.floor(k / 32) % 8;
-          var PF = [[0, 7, 12, 14], [5, 9, 12, 17], [-3, 2, 9, 14], [2, 9, 14, 19]], ROOTS = [0, 5, -3, 2], cr = ROOTS[(k / 32 | 0) % 4];
-          var L = ph % 2 ? this.H2 : this.H1;
-          if (k % 32 === 0) strings(out, t, chord(r - 12, PF[(k / 32) % 4]), .018, s * 32 + 1);
-          line(L, i, function (d, len) {
-            var m = deg(r, sc, d);
-            if (ph < 2) koto(out, t, m, .24, .2);
-            else shamisen(out, t, m, .22, .25);
-            if (ph >= 4 && len >= 2) flute(out, t, m + 12, .055, len * s * .95, { fue: true, pan: -.35 });
-          });
-          if (k % 4 === 0) koto(out, t, r - 12 + cr + [0, 7, 12, 7][(k / 4) % 4], .16, -.4);   /* bouncing bass */
-          var SH = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1];
-          if (ph >= 2 && SH[k % 16]) taiko(out, t, k % 4 === 0 ? .32 : .18, 0, .3);
-          if (k % 16 === 0 || (k % 16 === 10 && ph >= 2)) taiko(out, t, .4, 1, -.1);
-          if (k % 8 === 4) clack(out, t, .09);
-          if (k % 256 === 128) choir(out, t, chord(r, PF[0]), .035, s * 64);
-        }
-      },
-      red: {   /* ronin duel: a rolling 12/8 rhythm, rapid tsugaru shamisen, thundering taiko, a break, then everything */
-        bpm: 104, root: 52, scale: IN, wet: .26, lvl: .58,   /* one step = a triplet eighth; 12 steps per bar */
-        amb: function (sess) { wind(sess, .016, 300); },
-        RIFF: [[0, 0, 1], [1, 0, 1], [2, 1, 1], [3, 3, 2], [5, 1, 1], [6, 0, 1], [7, 0, 1], [8, 1, 1], [9, 4, 2], [11, 3, 1], [12, 0, 1], [13, 0, 1], [14, 1, 1], [15, 3, 1], [16, 4, 1], [17, 5, 1], [18, 6, 3], [21, 5, 1], [22, 4, 1], [23, 3, 1]],
-        M1: [[0, 7, 6], [6, 8, 3], [9, 7, 3], [12, 6, 6], [18, 5, 3], [21, 4, 3]],
-        M2: [[0, 7, 6], [6, 8, 3], [9, 9, 3], [12, 10, 9], [21, 9, 3]],
-        play: function (k, t, s, out) {
-          var r = this.root, sc = this.scale, b = k % 12, i = k % 24, ph = Math.floor(k / 24) % 8;
-          var BIG = [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0], MID = [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1];
-          var brk = ph === 6, last = ph === 7 && i >= 18;
-          if (k % 192 === 0) { drone(out, t, r - 12, .05, s * 192 + .5); horn(out, t, r - 12, .08, s * 9); }
-          if (BIG[b] && !last) taiko(out, t, brk ? .5 : .7, 2);
-          if (!brk && MID[b] && !last) taiko(out, t, .3, 1, -.25);
-          if (!brk && !last) taiko(out, t, b % 3 === 0 ? .2 : .09, 0, .35);   /* the rolling triplet pulse */
-          if (i === 0 && !brk) chappa(out, t, .14);
-          if (last) taiko(out, t, .3 + (i - 18) * .08, (i % 2) ? 0 : 1, (i % 2) ? .3 : -.3);
-          if (!brk) line(this.RIFF, i, function (d, len) {
-            var m = deg(r, sc, d) + 12;
-            if (len >= 2) tremolo(out, t + hum(), m, .17, len * s, 14, .3); else shamisen(out, t + hum(), m, .2, .3);
-          });
-          if (brk && i % 6 === 0) tremolo(out, t, deg(r, sc, [5, 6, 7, 8][i / 6]) + 12, .19, s * 5.5, 16, 0);   /* the solo break */
-          if (b % 3 === 0 && !brk) koto(out, t, r - 12 + [0, 7, 12, 7][b / 3], .2, -.4);
-          if (ph >= 2 && !brk) line(ph % 2 ? this.M2 : this.M1, i, function (d, len) {
-            var m = deg(r, sc, d);
-            flute(out, t, m, .13, len * s + .15, { meri: len >= 6, pan: -.3 });
-            if (ph === 7 && len >= 6) horn(out, t, m - 12, .05, len * s);
-          });
-          if (ph >= 2 && i === 0 && !brk) strings(out, t, chord(r, ph % 2 ? [1, 8, 13] : [0, 7, 12]), .032, s * 24, true);
-          if (ph === 7 && i === 0) choir(out, t, chord(r + 12, [-4, 1, 8, 13]), .05, s * 24);
-        }
+    function fade(t, to, secs) {
+      if (!t.routed) {   /* step the volume in small increments */
+        clearInterval(t.vt);
+        var from = t.el.volume, n = Math.max(1, Math.round(secs * 20)), i = 0;
+        t.vt = setInterval(function () { i++; t.el.volume = Math.min(1, Math.max(0, from + (to - from) * i / n)); if (i >= n) clearInterval(t.vt); }, 50);
+        return;
       }
-    };
-
-    /* ----- sessions: each theme gets its own fresh mix and reverb, so a switch cuts the old piece cleanly ----- */
-    var session = null, mood = 'gold', step = 0, nextT = 0;
-    function ramp(p, to, t, secs) { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(to, t + secs); }
-    function openSession(name) {
-      var g = ctx.createGain(), wet = ctx.createGain(), verb = ctx.createConvolver(), out = ctx.createGain();
-      g.gain.value = 0; wet.gain.value = MOODS[name].wet; verb.buffer = hallBuf;
-      g.connect(out); g.connect(wet); wet.connect(verb); verb.connect(out); out.connect(master);   /* `out` carries dry and echo together */
-      var sess = { g: g, wet: wet, verb: verb, out: out, amb: [] };
-      MOODS[name].amb(sess);
-      return sess;
+      var now = ctx.currentTime, v = t.g.gain.value;
+      t.g.gain.cancelScheduledValues(now); t.g.gain.setValueAtTime(v, now); t.g.gain.linearRampToValueAtTime(to, now + secs);
     }
-    function closeSession(sess, secs) {
-      var t = ctx.currentTime;
-      ramp(sess.out.gain, 0, t, secs);   /* fades the notes and their echo together, so nothing of the old piece lingers */
-      sess.amb.forEach(function (n) { try { n.stop(t + secs + .05); } catch (e) {} });
-      setTimeout(function () { try { sess.out.disconnect(); sess.g.disconnect(); sess.wet.disconnect(); sess.verb.disconnect(); } catch (e) {} }, (secs + .4) * 1000);
+    function play(t) {
+      clearTimeout(t.timer);
+      var p = t.el.play(); if (p && p.catch) p.catch(function () {});
     }
-    function schedule(until) {
-      if (!session) return;
-      var M = MOODS[mood], s = 60 / M.bpm / 4;
-      while (nextT < until) { M.play(step, nextT, s, session.g); nextT += s; step++; }
+    function halt(t, secs) {
+      fade(t, 0, secs); clearTimeout(t.timer);
+      t.timer = setTimeout(function () { t.el.pause(); }, secs * 1000 + 100);
     }
+    function each(fn) { for (var k in tracks) fn(tracks[k], k); }
     return {
-      moods: MOODS,
-      setMood: function (name, accent) {
-        if (!MOODS[name]) return;
-        var t = ctx.currentTime;
-        if (session) closeSession(session, .35);
-        mood = name; MOODS[name].st = {}; step = 0; nextT = t + .08;
-        session = openSession(name);
-        ramp(session.g.gain, MOODS[name].lvl || 1, t, accent ? .2 : 1.2);
-        if (accent) { taiko(session.g, t + .03, .85, 2); chappa(session.g, t + .03, .12); }
+      prime: function (name) { cur = name; play(track(name)); },   /* call inside the tap so iPhone allows playback */
+      setMood: function (name) {
+        if (name === cur && on) return;
+        var old = cur && tracks[cur]; cur = name;
+        if (!on) return;
+        var t = track(name);
+        if (old && old !== t) halt(old, 1.2);
+        if (t.el.paused) { try { t.el.currentTime = 0; } catch (e) {} }   /* a fresh switch starts the song from the top */
+        play(t); fade(t, VOL, 1.5);
       },
-      start: function () { nextT = Math.max(nextT, ctx.currentTime + .06); ramp(master.gain, .62, ctx.currentTime, 1.5); },
-      stop: function () { ramp(master.gain, 0, ctx.currentTime, .8); },
-      tick: function () { schedule(ctx.currentTime + .2); },
-      render: function (secs) { schedule(secs); }   /* for offline rendering */
+      start: function () { on = true; var t = track(cur || 'gold'); play(t); fade(t, VOL, 1.5); },
+      stop: function () { on = false; each(function (t) { halt(t, .8); }); },
+      pause: function () { each(function (t) { t.el.pause(); }); },
+      resume: function () { if (on && cur) play(track(cur)); },
+      tick: function () {}
     };
   }
 
-  var MLABEL = { gold: 'Harvest festival', silver: 'Moonlit dance', green: 'Golden shore', red: 'Ronin duel' };
+  var MLABEL = { gold: '8th Anniversary', silver: 'Epic Heroes', green: 'Awards Epic', red: 'Motivational Epic' };
   var musicOn = false, actx = null, music = null, musicTimer = null, musicLoop = null;
   var mbtn = document.getElementById('music-btn'), mtip = document.getElementById('music-tip');
   function musicTip(html) {
@@ -2084,6 +1747,7 @@ var FORM_ENDPOINT = '';
     if (!ensureCtx()) { musicTip('Music isn\'t supported in this browser'); return; }
     musicOn = true; setBtn(true);
     unlockAudio();
+    music.prime(current);
     var go = function () {
       if (!musicOn) return;
       if (actx.state !== 'running') {   /* the browser didn't allow it from this tap: keep listening for the next one */
@@ -2127,8 +1791,8 @@ var FORM_ENDPOINT = '';
   });
   document.addEventListener('visibilitychange', function () {
     if (!musicOn || !actx) return;
-    if (document.hidden) { actx.suspend(); if (silentEl) silentEl.pause(); }
-    else { actx.resume(); if (silentEl) { var pr = silentEl.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+    if (document.hidden) { actx.suspend(); music.pause(); if (silentEl) silentEl.pause(); }
+    else { actx.resume(); music.resume(); if (silentEl) { var pr = silentEl.play(); if (pr && pr.catch) pr.catch(function () {}); } }
   });
 
   (function initMusic() {
