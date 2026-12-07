@@ -18,9 +18,34 @@
   --display: 'Chakra Petch', 'Segoe UI', sans-serif; --body: 'Manrope', 'Segoe UI', sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --cut: 14px;
 }
-html[data-ch="2"] { --n1: 255, 42, 109; --n2: 155, 92, 255; --n3: 0, 240, 255; }
-html[data-ch="3"] { --n1: 57, 255, 136; --n2: 0, 200, 255; --n3: 249, 248, 113; }
-html[data-ch="4"] { --n1: 255, 176, 32; --n2: 255, 60, 60; --n3: 255, 240, 200; }
+html[data-ch="2"] { --n1: 214, 224, 240; --n2: 120, 190, 255; --n3: 255, 255, 255; }
+/* CH 02 · Chrome Skyforge: brushed-metal panels and a moving metallic shine on headings */
+html[data-ch="2"] .panel { background: repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(24,29,40,.9), rgba(13,16,23,.84)); border-color: rgba(214,224,240,.28); }
+html[data-ch="2"] h2 em, html[data-ch="2"] .glitch {
+  color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #7d8999 15%, #ffffff 32%, #a9bcd4 45%, #eef3fa 60%, #8693a5 80%, #dfe7f2 95%);
+  background-size: 260% 100%; animation: chrome 6s linear infinite; filter: drop-shadow(0 0 12px rgba(170,200,240,.35));
+}
+html[data-ch="2"] .glitch::before, html[data-ch="2"] .glitch::after { display: none; }
+html[data-ch="2"] .scan { opacity: .45; }
+@keyframes chrome { to { background-position: -260% 0; } }
+/* CH 03 · Golden Stage: polished gold headings and gilt-edged panels */
+html[data-ch="3"] h2 em, html[data-ch="3"] .glitch {
+  color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #a8742a 12%, #ffe9a8 30%, #f2b84b 45%, #fff6d6 60%, #b9832f 80%, #ffd77a 95%);
+  background-size: 260% 100%; animation: chrome 5s linear infinite; filter: drop-shadow(0 0 14px rgba(255,190,80,.35));
+}
+html[data-ch="3"] .panel { border-color: rgba(255,196,77,.32); background: linear-gradient(180deg, rgba(26,14,16,.88), rgba(14,8,10,.82)); }
+/* CH 04 · Sunrise Summit: warm dawn gradient on headings */
+html[data-ch="4"] h2 em, html[data-ch="4"] .glitch {
+  color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(90deg, #ffd27a, #ff9a5c 45%, #ff5e80); filter: drop-shadow(0 0 14px rgba(255,140,90,.35));
+}
+html[data-ch="4"] .panel { border-color: rgba(255,158,84,.3); background: linear-gradient(180deg, rgba(30,16,30,.86), rgba(16,9,18,.8)); }
+html[data-ch="3"] .glitch::before, html[data-ch="3"] .glitch::after, html[data-ch="4"] .glitch::before, html[data-ch="4"] .glitch::after { display: none; }
+html[data-ch="3"] .scan, html[data-ch="4"] .scan { opacity: .35; }
+html[data-ch="3"] { --n1: 255, 196, 77; --n2: 255, 84, 110; --n3: 255, 236, 190; }
+html[data-ch="4"] { --n1: 255, 158, 84; --n2: 255, 94, 128; --n3: 255, 222, 160; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.6; overflow-x: hidden; }
@@ -148,8 +173,19 @@ h2 em { font-style: normal; color: var(--c2); text-shadow: 0 0 18px rgba(var(--n
 
 .id-card { position: relative; padding: 16px; }
 .id-card .frame { position: relative; overflow: hidden; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); aspect-ratio: 4 / 5; background: #000; }
-.id-card img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) contrast(1.08); transition: transform .8s; }
-.id-card:hover img { transform: scale(1.04); }
+.id-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) contrast(1.08); opacity: 0; transition: opacity .5s, transform .8s; }
+.id-card img.on { opacity: 1; }
+.id-card:hover img.on { transform: scale(1.04); }
+/* photo swap on channel change: a quick RGB-split glitch */
+.frame.swap img.on { animation: photo-glitch .55s steps(5) 1; }
+@keyframes photo-glitch {
+  0% { clip-path: inset(0 0 0 0); transform: translateX(0); filter: none; }
+  20% { clip-path: inset(12% 0 58% 0); transform: translateX(-10px); filter: drop-shadow(6px 0 rgba(var(--n1), .9)) drop-shadow(-6px 0 rgba(var(--n2), .9)); }
+  40% { clip-path: inset(55% 0 8% 0); transform: translateX(8px); }
+  60% { clip-path: inset(30% 0 30% 0); transform: translateX(-4px); filter: hue-rotate(60deg); }
+  80% { clip-path: inset(0 0 0 0); transform: translateX(2px); }
+  100% { clip-path: inset(0 0 0 0); transform: none; filter: none; }
+}
 .id-card .frame::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(var(--n1), .0) 40%, rgba(var(--n2), .35)), repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 2px, transparent 2px 4px); mix-blend-mode: screen; }
 .id-card .frame::after { content: ''; position: absolute; left: 0; right: 0; height: 30%; z-index: 2; top: -30%; background: linear-gradient(180deg, transparent, rgba(var(--n1), .28), transparent); animation: sweep 4.5s linear infinite; }
 @keyframes sweep { to { top: 110%; } }
@@ -368,7 +404,12 @@ footer a { color: var(--c1); text-decoration: none; }
       <div class="id-card rv gl">
         <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
         <div class="hex-tag">ID · BJS-2018</div>
-        <div class="frame"><img src="images/portrait.jpg" alt="Portrait of Benedict John Soberano" width="960" height="1200"></div>
+        <div class="frame" id="frame">
+          <img class="on" src="images/portrait.jpg" alt="Portrait of Benedict John Soberano" width="960" height="1200">
+          <img src="images/portrait-2.jpg" alt="Benedict John Soberano relaxing in a chair" width="960" height="1200" loading="lazy">
+          <img src="images/portrait-3.jpg" alt="Benedict John Soberano seated in an open-air lounge" width="960" height="1200" loading="lazy">
+          <img src="images/portrait-4.jpg" alt="Benedict John Soberano with a cup of coffee" width="960" height="1200" loading="lazy">
+        </div>
         <div class="id-meta"><div>Subject<b>B. J. Soberano</b>Class: Data · Dev · DBA</div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       </div>
     </div>
@@ -594,10 +635,10 @@ footer a { color: var(--c1); text-decoration: none; }
     var n = Math.round(Math.min(220, innerWidth / 5));
     drops = []; for (var i = 0; i < n; i++) drops.push([rnd(0, W), rnd(0, H), rnd(10, 26) * DPR, rnd(7, 15) * DPR]);
     cars = []; for (var k = 0; k < 7; k++) cars.push([rnd(0, W), rnd(.12, .45), rnd(.6, 2.2) * DPR * (Math.random() < .5 ? -1 : 1), Math.random() < .5]);
+    buildForge(); buildStage(); buildSummit();
   }
   function rgba(c, a) { return 'rgba(' + c + ',' + a + ')'; }
-  function frame(now) {
-    var t = (now - t0) / 1000, sy = scrollY;
+  function drawCity(t, sy) {
     cx.clearRect(0, 0, W, H);
     // sky
     var g = cx.createLinearGradient(0, 0, 0, H);
@@ -655,6 +696,215 @@ footer a { color: var(--c1); text-decoration: none; }
     cx.strokeStyle = rgba(C1, .28); cx.lineWidth = 1 * DPR; cx.beginPath();
     drops.forEach(function (d) { d[1] += d[3]; d[0] -= d[3] * .18; if (d[1] > H) { d[1] = -d[2]; d[0] = rnd(0, W * 1.1); } cx.moveTo(d[0], d[1]); cx.lineTo(d[0] - d[2] * .18, d[1] + d[2]); });
     cx.stroke();
+  }
+
+  /* ---------- CH 02 · Chrome Skyforge: storm clouds, lightning, a light beam and rising metal shards ---------- */
+  var clouds = [], shards = [], peaks = [], bolt = null, boltT = -9, nextBolt = 2, flash = 0;
+  function puff(r, g, b, a) {   /* one soft cloud blob, drawn once and reused */
+    var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d');
+    var rg = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    rg.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'); rg.addColorStop(.55, 'rgba(' + r + ',' + g + ',' + b + ',' + (a * .55) + ')'); rg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+    x.fillStyle = rg; x.fillRect(0, 0, 128, 128); return c;
+  }
+  var PUFF = [puff(96, 110, 136, .42), puff(62, 74, 96, .5), puff(30, 37, 52, .66), puff(215, 228, 250, .6)];
+  function buildForge() {
+    clouds = [];
+    for (var l = 0; l < 3; l++) for (var i = 0; i < 10; i++)
+      clouds.push({ x: rnd(-.2, 1.2) * W, y: (.06 + l * .11 + rnd(0, .14)) * H, r: rnd(.09, .2) * Math.max(W, H) * (1 - l * .18), s: (.05 + l * .09) * DPR * (Math.random() < .5 ? 1 : .7), l: l });
+    var n = Math.round(Math.min(80, innerWidth / 16)); shards = [];
+    for (var k = 0; k < n; k++) shards.push({ x: rnd(0, W), y: rnd(0, H), z: rnd(3, 10) * DPR, vy: rnd(.25, .9) * DPR, vx: rnd(-.2, .2) * DPR, a: rnd(0, 6.3), va: rnd(-.035, .035), tri: Math.random() < .6 });
+    peaks = [0, 1].map(function (p) {
+      var pts = [], x = -40 * DPR, base = p ? .8 : .72;
+      while (x < W + 80 * DPR) { pts.push([x, H * (base - rnd(0, p ? .12 : .2))]); x += rnd(40, 110) * DPR; }
+      return pts;
+    });
+  }
+  function makeBolt() {
+    var x = rnd(.08, .92) * W, y = -10, pts = [[x, y]], branches = [];
+    while (y < H * rnd(.35, .55)) {
+      x += rnd(-38, 38) * DPR; y += rnd(18, 42) * DPR; pts.push([x, y]);
+      if (Math.random() < .22) { var bx2 = x, by2 = y, br = [[bx2, by2]]; for (var j = 0; j < 4; j++) { bx2 += rnd(-40, 40) * DPR; by2 += rnd(15, 32) * DPR; br.push([bx2, by2]); } branches.push(br); }
+    }
+    return { pts: pts, br: branches };
+  }
+  function line(pts) { cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]); cx.stroke(); }
+  function drawForge(t, sy) {
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#04060b'); g.addColorStop(.5, '#0c121d'); g.addColorStop(1, '#18202d');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    // lightning
+    if (t > nextBolt && !reduce) { bolt = makeBolt(); boltT = t; flash = 1; nextBolt = t + rnd(3.5, 8); }
+    flash *= .92;
+    var age = t - boltT;
+    if (bolt && age < .45) {
+      var on = age < .08 || (age > .14 && age < .22) || age > .3 ? 1 - age / .45 : .2;
+      cx.save(); cx.strokeStyle = 'rgba(235,242,255,' + on + ')'; cx.shadowColor = 'rgba(170,205,255,1)'; cx.shadowBlur = 18 * DPR;
+      cx.lineWidth = 2.2 * DPR; line(bolt.pts); cx.lineWidth = 1 * DPR; bolt.br.forEach(line); cx.restore();
+    }
+    if (flash > .02) { cx.fillStyle = 'rgba(190,210,245,' + (flash * .22) + ')'; cx.fillRect(0, 0, W, H); }
+    // clouds, back to front: pre-drawn soft puffs, brightened by each lightning flash
+    for (var l = 0; l < 3; l++) clouds.forEach(function (c) {
+      if (c.l !== l) return;
+      c.x += c.s; if (c.x - c.r > W) c.x = -c.r;
+      var y = c.y - sy * (.04 + l * .03) * DPR, d = c.r * 2;
+      cx.drawImage(PUFF[l], c.x - c.r, y - c.r, d, d);
+      if (flash > .05) { cx.globalAlpha = flash * (.55 - l * .15); cx.drawImage(PUFF[3], c.x - c.r, y - c.r, d, d); cx.globalAlpha = 1; }
+    });
+    // a beam of light falling toward the hero
+    var sw = Math.sin(t * .25) * .03, bxp = W * (.8 + sw);
+    var bg = cx.createLinearGradient(0, 0, 0, H * .95);
+    bg.addColorStop(0, 'rgba(225,235,255,.16)'); bg.addColorStop(1, 'rgba(225,235,255,0)');
+    cx.fillStyle = bg; cx.beginPath(); cx.moveTo(bxp - W * .02, 0); cx.lineTo(bxp + W * .03, 0); cx.lineTo(bxp + W * .16, H * .95); cx.lineTo(bxp - W * .14, H * .95); cx.closePath(); cx.fill();
+    // ridgelines with a silver rim
+    peaks.forEach(function (pts, p) {
+      var off = sy * (p ? .1 : .05) * DPR;
+      cx.beginPath(); cx.moveTo(pts[0][0], H); pts.forEach(function (q) { cx.lineTo(q[0], q[1] + off); }); cx.lineTo(pts[pts.length - 1][0], H); cx.closePath();
+      cx.fillStyle = p ? '#05070b' : '#0a0f17'; cx.fill();
+      cx.strokeStyle = 'rgba(200,215,240,' + (p ? .18 : .28) * (1 + flash * 2) + ')'; cx.lineWidth = 1 * DPR;
+      cx.beginPath(); pts.forEach(function (q, i) { i ? cx.lineTo(q[0], q[1] + off) : cx.moveTo(q[0], q[1] + off); }); cx.stroke();
+    });
+    var mg = cx.createLinearGradient(0, H * .75, 0, H); mg.addColorStop(0, 'rgba(140,160,190,0)'); mg.addColorStop(1, 'rgba(140,160,190,.12)');
+    cx.fillStyle = mg; cx.fillRect(0, H * .75, W, H * .25);
+    // metal shards rising like forge sparks; they glint as they turn
+    shards.forEach(function (d) {
+      d.y -= d.vy; d.x += d.vx; d.a += d.va;
+      if (d.y < -20) { d.y = H + 20; d.x = rnd(0, W); }
+      var gl = .3 + .7 * Math.abs(Math.sin(d.a * 1.7));
+      cx.save(); cx.translate(d.x, d.y); cx.rotate(d.a); cx.scale(1, .55 + .45 * Math.cos(d.a * 1.3));
+      cx.fillStyle = 'rgba(' + Math.round(150 + 90 * gl) + ',' + Math.round(162 + 85 * gl) + ',' + Math.round(180 + 75 * gl) + ',' + (.35 + .5 * gl) + ')';
+      cx.beginPath();
+      if (d.tri) { cx.moveTo(0, -d.z); cx.lineTo(d.z * .8, d.z * .6); cx.lineTo(-d.z * .7, d.z * .5); }
+      else { cx.moveTo(-d.z * .5, -d.z * .7); cx.lineTo(d.z * .6, -d.z * .4); cx.lineTo(d.z * .4, d.z * .7); cx.lineTo(-d.z * .6, d.z * .3); }
+      cx.closePath(); cx.fill(); cx.restore();
+      if (gl > .996) { cx.save(); cx.fillStyle = 'rgba(255,255,255,.9)'; cx.shadowColor = '#cfe0ff'; cx.shadowBlur = 10 * DPR; cx.fillRect(d.x - 6 * DPR, d.y - .5 * DPR, 12 * DPR, 1 * DPR); cx.fillRect(d.x - .5 * DPR, d.y - 6 * DPR, 1 * DPR, 12 * DPR); cx.restore(); }
+    });
+  }
+
+  /* ---------- CH 03 · Golden Stage: sweeping spotlights, a red carpet and falling gold confetti ---------- */
+  var confetti = [], bokeh = [];
+  var BOKEH = puff(255, 205, 120, .5);
+  var GOLDS = ['255,214,120', '255,190,80', '255,236,190', '230,160,60', '255,110,120'];
+  function buildStage() {
+    var n = Math.round(Math.min(120, innerWidth / 11)); confetti = [];
+    for (var i = 0; i < n; i++) confetti.push({ x: rnd(0, W), y: rnd(-H, H), w: rnd(4, 8) * DPR, h: rnd(8, 14) * DPR, vy: rnd(.7, 1.7) * DPR, vx: rnd(-.3, .3) * DPR, a: rnd(0, 6.3), va: rnd(-.04, .04), f: rnd(0, 6.3), vf: rnd(.05, .16), c: GOLDS[Math.random() < .12 ? 4 : Math.floor(rnd(0, 4))] });
+    bokeh = []; for (var k = 0; k < 24; k++) bokeh.push({ x: rnd(0, W), y: rnd(0, H * .75), r: rnd(14, 46) * DPR, a: rnd(.12, .4), p: rnd(0, 6.3) });
+  }
+  function drawStage(t, sy) {
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#060307'); g.addColorStop(.6, '#12060c'); g.addColorStop(1, '#22070f');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    bokeh.forEach(function (b) { cx.globalAlpha = b.a * (.6 + .4 * Math.sin(t * .8 + b.p)); cx.drawImage(BOKEH, b.x - b.r, b.y - b.r - sy * .05 * DPR, b.r * 2, b.r * 2); });
+    cx.globalAlpha = 1;
+    var floorY = H * .8 - sy * .04 * DPR;
+    // spotlights sweeping from above, with pools of light on the floor
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    [.08, .3, .52, .74, .94].forEach(function (fx, i) {
+      var sx = W * fx, syy = -H * .08, ang = Math.sin(t * .32 + i * 1.7) * .38, len = (floorY - syy) / Math.cos(ang);
+      var ex = sx + Math.sin(ang) * len, ey = floorY, hw = W * .07;
+      var bg = cx.createLinearGradient(sx, syy, ex, ey);
+      bg.addColorStop(0, 'rgba(255,214,140,.22)'); bg.addColorStop(1, 'rgba(255,214,140,.03)');
+      cx.fillStyle = bg; cx.beginPath(); cx.moveTo(sx - 6 * DPR, syy); cx.lineTo(sx + 6 * DPR, syy); cx.lineTo(ex + hw, ey); cx.lineTo(ex - hw, ey); cx.closePath(); cx.fill();
+      var pg = cx.createRadialGradient(ex, ey, 0, ex, ey, hw * 1.3);
+      pg.addColorStop(0, 'rgba(255,214,140,.28)'); pg.addColorStop(1, 'rgba(255,214,140,0)');
+      cx.fillStyle = pg; cx.save(); cx.translate(ex, ey); cx.scale(1, .22); cx.beginPath(); cx.arc(0, 0, hw * 1.3, 0, 7); cx.restore(); cx.fill();
+    });
+    cx.restore();
+    // glossy stage floor and the red carpet running to the horizon
+    var fg = cx.createLinearGradient(0, floorY, 0, H); fg.addColorStop(0, 'rgba(30,10,16,.92)'); fg.addColorStop(1, 'rgba(8,3,5,.98)');
+    cx.fillStyle = fg; cx.fillRect(0, floorY, W, H - floorY);
+    var cg = cx.createLinearGradient(0, floorY, 0, H); cg.addColorStop(0, '#4a0816'); cg.addColorStop(1, '#a3122f');
+    cx.fillStyle = cg; cx.beginPath(); cx.moveTo(W * .47, floorY); cx.lineTo(W * .53, floorY); cx.lineTo(W * .78, H); cx.lineTo(W * .22, H); cx.closePath(); cx.fill();
+    cx.strokeStyle = 'rgba(255,200,110,.55)'; cx.lineWidth = 1.5 * DPR;
+    cx.beginPath(); cx.moveTo(W * .47, floorY); cx.lineTo(W * .22, H); cx.moveTo(W * .53, floorY); cx.lineTo(W * .78, H); cx.stroke();
+    var hl = cx.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, 'rgba(255,200,110,0)'); hl.addColorStop(.5, 'rgba(255,200,110,.6)'); hl.addColorStop(1, 'rgba(255,200,110,0)');
+    cx.fillStyle = hl; cx.fillRect(0, floorY - 1 * DPR, W, 2 * DPR);
+    // velvet curtains framing the sides
+    [0, 1].forEach(function (side) {
+      var cw = Math.max(W * .06, 40 * DPR), x0 = side ? W - cw : 0, cg2 = cx.createLinearGradient(x0, 0, x0 + cw, 0);
+      for (var k = 0; k <= 6; k++) cg2.addColorStop(k / 6, k % 2 ? '#5e0c1d' : '#24040b');
+      cx.fillStyle = cg2; cx.fillRect(x0, 0, cw, H);
+      var sh = cx.createLinearGradient(x0, 0, side ? x0 - cw * .8 : x0 + cw * 1.8, 0); sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      cx.fillStyle = sh; cx.fillRect(side ? x0 - cw * .8 : x0 + cw, 0, cw * .8, H);
+    });
+    // confetti tumbling down
+    confetti.forEach(function (c) {
+      c.y += c.vy; c.x += c.vx + Math.sin(t + c.f) * .3 * DPR; c.a += c.va; c.f += c.vf;
+      if (c.y > H + 20) { c.y = -20; c.x = rnd(0, W); }
+      var lit = .45 + .55 * Math.abs(Math.cos(c.f));
+      cx.save(); cx.translate(c.x, c.y); cx.rotate(c.a); cx.scale(1, Math.cos(c.f));
+      cx.fillStyle = 'rgba(' + c.c + ',' + lit + ')'; cx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); cx.restore();
+    });
+  }
+
+  /* ---------- CH 04 · Sunrise Summit: layered mountains at dawn, a rising sun, clouds and birds ---------- */
+  var ridges = [], streaks = [], birds = [], dawnStars = [];
+  var CLOUD = puff(255, 168, 150, .55);
+  var RIDGE = [['#8a5277', .52, .09], ['#5c3760', .6, .1], ['#362445', .7, .11], ['#160e1f', .8, .09]];
+  function buildSummit() {
+    var step = 6 * DPR; ridges = RIDGE.map(function (R, li) {
+      var ph = [rnd(0, 9), rnd(0, 9), rnd(0, 9)], ys = [];
+      for (var x = 0; x <= W + step; x += step) {
+        var u = x / W;
+        ys.push(H * (R[1] - R[2] * (.55 * Math.sin(u * 3.1 + ph[0]) + .3 * Math.sin(u * 7.3 + ph[1]) + .15 * Math.sin(u * 17 + ph[2]))));
+      }
+      return { ys: ys, step: step, col: R[0] };
+    });
+    streaks = []; for (var i = 0; i < 9; i++) streaks.push({ x: rnd(0, W), y: rnd(.12, .46) * H, w: rnd(.14, .34) * W, h: rnd(5, 14) * DPR, s: rnd(.05, .18) * DPR });
+    birds = []; for (var k = 0; k < 7; k++) birds.push({ x: rnd(0, W), y: rnd(.18, .42) * H, s: rnd(.35, .9) * DPR, p: rnd(0, 6.3), z: rnd(4, 8) * DPR });
+    dawnStars = []; for (var j = 0; j < 70; j++) dawnStars.push([rnd(0, W), rnd(0, H * .35), rnd(.5, 1.4) * DPR, rnd(0, 6.3)]);
+  }
+  function drawSummit(t, sy) {
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0d0b24'); g.addColorStop(.32, '#3a1f4a'); g.addColorStop(.55, '#a3475f'); g.addColorStop(.72, '#f08a5d'); g.addColorStop(.9, '#ffc477');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    dawnStars.forEach(function (st) { cx.fillStyle = 'rgba(255,240,230,' + ((1 - st[1] / (H * .35)) * (.5 + .4 * Math.sin(t * 1.5 + st[3]))) + ')'; cx.fillRect(st[0], st[1], st[2], st[2]); });
+    // the sun with slowly turning rays
+    var sx = W * (innerWidth > 820 ? .545 : .72), syy = H * (innerWidth > 820 ? .47 : .56) - sy * .06 * DPR + Math.sin(t * .2) * 4 * DPR, r = Math.min(W, H) * .11;
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    var gl = cx.createRadialGradient(sx, syy, r * .5, sx, syy, r * 4.5); gl.addColorStop(0, 'rgba(255,190,120,.5)'); gl.addColorStop(1, 'rgba(255,150,100,0)');
+    cx.fillStyle = gl; cx.fillRect(sx - r * 4.5, syy - r * 4.5, r * 9, r * 9);
+    cx.translate(sx, syy); cx.rotate(t * .03); cx.fillStyle = 'rgba(255,220,170,.05)';
+    for (var k = 0; k < 14; k++) { cx.rotate(Math.PI * 2 / 14); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(r * 7, -r * .35); cx.lineTo(r * 7, r * .35); cx.closePath(); cx.fill(); }
+    cx.restore();
+    var dg = cx.createLinearGradient(0, syy - r, 0, syy + r); dg.addColorStop(0, '#fff6d2'); dg.addColorStop(1, '#ffb06a');
+    cx.fillStyle = dg; cx.beginPath(); cx.arc(sx, syy, r, 0, 7); cx.fill();
+    // long clouds lit from below
+    streaks.forEach(function (c) {
+      c.x += c.s; if (c.x - c.w > W) c.x = -c.w;
+      var y = c.y - sy * .05 * DPR;
+      cx.drawImage(CLOUD, c.x - c.w / 2, y - c.h * 2.2, c.w, c.h * 4.4);
+    });
+    // birds crossing
+    cx.strokeStyle = 'rgba(40,18,36,.75)'; cx.lineWidth = 1.4 * DPR; cx.lineCap = 'round';
+    birds.forEach(function (b) {
+      b.x += b.s; if (b.x > W + 30) { b.x = -30; b.y = rnd(.18, .42) * H; }
+      var f = Math.sin(t * 7 + b.p) * b.z * .6, y = b.y - sy * .08 * DPR;
+      cx.beginPath(); cx.moveTo(b.x - b.z, y - f); cx.quadraticCurveTo(b.x - b.z * .4, y - f * .3, b.x, y); cx.quadraticCurveTo(b.x + b.z * .4, y - f * .3, b.x + b.z, y - f); cx.stroke();
+    });
+    // mountain layers with haze between them
+    ridges.forEach(function (R, li) {
+      var off = sy * (.03 + li * .045) * DPR;
+      cx.beginPath(); cx.moveTo(0, H);
+      for (var i = 0; i < R.ys.length; i++) cx.lineTo(i * R.step, R.ys[i] + off);
+      cx.lineTo(W, H); cx.closePath(); cx.fillStyle = R.col; cx.fill();
+      if (li < 3) { var mist = cx.createLinearGradient(0, H * (RIDGE[li][1] + .02) + off, 0, H * (RIDGE[li][1] + .14) + off); mist.addColorStop(0, 'rgba(255,180,160,0)'); mist.addColorStop(1, 'rgba(255,180,160,.14)'); cx.fillStyle = mist; cx.fillRect(0, H * (RIDGE[li][1] + .02) + off, W, H * .12); }
+    });
+  }
+
+  /* ---------- scene switcher: each channel has its own world; a short crossfade between them ---------- */
+  var buf = document.createElement('canvas'), bctx = buf.getContext('2d'), mainCtx = cx;
+  var SCENES = { city: drawCity, forge: drawForge, stage: drawStage, summit: drawSummit };
+  function sceneFor(i) { return ['city', 'forge', 'stage', 'summit'][i] || 'city'; }
+  var activeScene = null, prevScene = null, transStart = 0;
+  function paint(name, ctx, t, sy) { cx = ctx; SCENES[name](t, sy); cx = mainCtx; }
+  function frame(now) {
+    var t = (now - t0) / 1000, sy = scrollY, want = sceneFor(ch);
+    if (want !== activeScene) { prevScene = activeScene; activeScene = want; transStart = t; }
+    if (prevScene && !reduce && t - transStart < .9) {
+      if (buf.width !== W || buf.height !== H) { buf.width = W; buf.height = H; }
+      paint(prevScene, mainCtx, t, sy); paint(activeScene, bctx, t, sy);
+      mainCtx.globalAlpha = (t - transStart) / .9; mainCtx.drawImage(buf, 0, 0); mainCtx.globalAlpha = 1;
+    } else { prevScene = null; paint(activeScene, mainCtx, t, sy); }
     if (!reduce) requestAnimationFrame(frame);
   }
   build(); requestAnimationFrame(frame);
@@ -712,6 +962,12 @@ footer a { color: var(--c1); text-decoration: none; }
     try { localStorage.setItem('neon-music', 'off'); } catch (e) {}
     toast('Music: <b>Off</b>');
   }
+  var photos = [].slice.call(document.querySelectorAll('#frame img')), frameEl = document.getElementById('frame');
+  function showPhoto(i, animate) {
+    photos.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+    if (animate && !reduce) { frameEl.classList.remove('swap'); void frameEl.offsetWidth; frameEl.classList.add('swap'); }
+  }
+  showPhoto(ch, false);
   function recolor() { C1 = rgbVar('--n1'); C2 = rgbVar('--n2'); C3 = rgbVar('--n3'); if (reduce) frame(performance.now()); }
   function nextChannel() {
     var old = tracks[ch]; ch = (ch + 1) % CH.length;
@@ -723,7 +979,7 @@ footer a { color: var(--c1); text-decoration: none; }
       var t = track(ch); if (t.el.paused) { try { t.el.currentTime = 0; } catch (e) {} }
       play(t); fade(t, .6, 1.4);
     }
-    setUI(); glitchFlash();
+    setUI(); glitchFlash(); showPhoto(ch, true);
     toast('CH 0' + (ch + 1) + ' · <b>' + CH[ch].name + '</b>' + (playing ? '' : ' · muted'));
   }
   rPlay.addEventListener('click', function () { if (playing) stopMusic(); else { startMusic(); toast('Now playing · <b>' + CH[ch].name + '</b>'); } });
