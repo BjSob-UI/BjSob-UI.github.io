@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2306050d'/%3E%3Cpath d='M14 46V18h14c6 0 9 3 9 7s-2 6-5 7c4 1 6 3 6 7 0 5-4 7-10 7z' fill='none' stroke='%2300f0ff' stroke-width='4'/%3E%3Cpath d='M44 18v20c0 6-3 8-8 8' fill='none' stroke='%23ff2a6d' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600&family=Shippori+Mincho:wght@600;800&family=Black+Ops+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #06050d; --panel: 12, 10, 26; --ink: #e9ecff; --muted: #8d90b3;
@@ -18,24 +18,64 @@
   --display: 'Chakra Petch', 'Segoe UI', sans-serif; --body: 'Manrope', 'Segoe UI', sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --cut: 14px;
 }
-html[data-ch="2"] { --n1: 214, 224, 240; --n2: 120, 190, 255; --n3: 255, 255, 255; }
-/* CH 02 · Chrome Skyforge: brushed-metal panels and a moving metallic shine on headings */
-html[data-ch="2"] .panel { background: repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(24,29,40,.9), rgba(13,16,23,.84)); border-color: rgba(214,224,240,.28); }
-html[data-ch="2"] h2 em, html[data-ch="2"] .glitch {
-  color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text;
-  background-image: linear-gradient(100deg, #7d8999 15%, #ffffff 32%, #a9bcd4 45%, #eef3fa 60%, #8693a5 80%, #dfe7f2 95%);
-  background-size: 260% 100%; animation: chrome 6s linear infinite; filter: drop-shadow(0 0 12px rgba(170,200,240,.35));
-}
+html[data-ch="2"] { --n1: 226, 230, 238; --n2: 200, 32, 48; --n3: 255, 255, 255; --cut: 0px; }
+/* CH 02 · Moonlit Ronin: brush-serif headings, red seal accents, kanji watermarks, squared edges */
+html[data-ch="2"] h1, html[data-ch="2"] h2, html[data-ch="2"] h3, html[data-ch="2"] .lang b, html[data-ch="2"] .stats b, html[data-ch="2"] .num, html[data-ch="2"] .idx, html[data-ch="2"] .cine-title strong, html[data-ch="2"] .cine-credit strong { font-family: 'Shippori Mincho', 'Yu Mincho', serif; letter-spacing: .01em; }
+html[data-ch="2"] h2 { text-transform: none; font-weight: 800; }
+html[data-ch="2"] h2 em { color: rgb(var(--n2)); text-shadow: none; font-style: normal; }
 html[data-ch="2"] .glitch::before, html[data-ch="2"] .glitch::after { display: none; }
-html[data-ch="2"] .scan { opacity: .45; }
+html[data-ch="2"] .hero h1 { text-transform: none; font-weight: 800; text-shadow: 0 2px 22px rgba(0,0,0,.65); }
+html[data-ch="2"] .hero h1 .l2 { -webkit-text-stroke: 1.2px rgba(226,230,238,.85); text-shadow: none; }
+html[data-ch="2"] .scan { opacity: 0; }
+html[data-ch="2"] .panel { background: linear-gradient(180deg, rgba(14,15,22,.9), rgba(9,10,15,.86)); border-color: rgba(226,230,238,.16); border-top: 2px solid rgba(200,32,48,.75); }
+html[data-ch="2"] .btn { background: rgb(var(--n2)); color: #fff; box-shadow: 0 6px 24px rgba(200,32,48,.35); clip-path: none; font-family: 'Shippori Mincho', serif; letter-spacing: .12em; }
+html[data-ch="2"] .btn:hover, html[data-ch="2"] .btn:focus-visible { background: #e23446; }
+html[data-ch="2"] .btn.ghost { background: transparent; color: rgb(var(--n1)); border-color: rgba(226,230,238,.6); box-shadow: none; }
+html[data-ch="2"] .tag::after { content: attr(data-k); font: 800 1.15rem 'Shippori Mincho', serif; color: rgb(var(--n2)); letter-spacing: 0; }
+html[data-ch="2"] section[data-k]::before { content: attr(data-k); position: absolute; z-index: 0; right: 3vw; top: 56px; pointer-events: none;
+  font: 800 clamp(7rem, 20vw, 17rem)/1 'Shippori Mincho', serif; color: rgba(226,230,238,.045); }
+html[data-ch="2"] section[data-k] > .wrap { position: relative; z-index: 1; }
+html[data-ch="2"] .hex-tag { background: rgb(var(--n2)); color: #fff; transform: rotate(-4deg); font-family: 'Shippori Mincho', serif; letter-spacing: .08em; box-shadow: 0 6px 20px rgba(200,32,48,.45); }
+html[data-ch="2"] .corner { border-color: rgba(226,230,238,.8); box-shadow: none; }
+html[data-ch="2"] .corner.br { border-color: rgb(var(--n2)); }
+html[data-ch="2"] .ticker span::after { content: '刀'; font-family: 'Shippori Mincho', serif; color: rgb(var(--n2)); }
+html[data-ch="2"] .ticker span { font-family: 'Shippori Mincho', serif; }
+html[data-ch="2"] .filters button[aria-pressed="true"] { background: rgb(var(--n2)); border-color: rgb(var(--n2)); color: #fff; box-shadow: none; }
+html[data-ch="2"] .bar .fill { background: linear-gradient(90deg, rgb(var(--n2)), #e9ecf3); box-shadow: none; }
+html[data-ch="2"] .job.lit .dot { background: rgb(var(--n2)); box-shadow: 0 0 12px rgba(200,32,48,.7); border-color: rgb(var(--n2)); }
+html[data-ch="2"] .tl .line { background: linear-gradient(rgb(var(--n2)), #e9ecf3); box-shadow: none; }
+html[data-ch="2"] .glow-cursor { background: radial-gradient(circle, rgba(226,230,238,.07), transparent 65%); }
 @keyframes chrome { to { background-position: -260% 0; } }
-/* CH 03 · Golden Stage: polished gold headings and gilt-edged panels */
-html[data-ch="3"] h2 em, html[data-ch="3"] .glitch {
-  color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text;
-  background-image: linear-gradient(100deg, #a8742a 12%, #ffe9a8 30%, #f2b84b 45%, #fff6d6 60%, #b9832f 80%, #ffd77a 95%);
-  background-size: 260% 100%; animation: chrome 5s linear infinite; filter: drop-shadow(0 0 14px rgba(255,190,80,.35));
-}
-html[data-ch="3"] .panel { border-color: rgba(255,196,77,.32); background: linear-gradient(180deg, rgba(26,14,16,.88), rgba(14,8,10,.82)); }
+/* CH 03 · Command Center: stencil type, gunmetal panels with hazard stripes, tactical green and amber */
+html[data-ch="3"] h1, html[data-ch="3"] h2, html[data-ch="3"] h3, html[data-ch="3"] .lang b, html[data-ch="3"] .stats b, html[data-ch="3"] .num, html[data-ch="3"] .idx, html[data-ch="3"] .btn, html[data-ch="3"] .cine-title strong, html[data-ch="3"] .cine-credit strong, html[data-ch="3"] .ticker span { font-family: 'Black Ops One', 'Impact', sans-serif; font-weight: 400; letter-spacing: .04em; }
+html[data-ch="3"] .mono, html[data-ch="3"] .tag, html[data-ch="3"] .chip, html[data-ch="3"] .typed, html[data-ch="3"] .status, html[data-ch="3"] .hud nav a, html[data-ch="3"] .proj .meta, html[data-ch="3"] .job .when { font-family: 'Share Tech Mono', ui-monospace, monospace; }
+html[data-ch="3"] body, html[data-ch="3"] .shot, html[data-ch="3"] button, html[data-ch="3"] a { cursor: crosshair; }
+html[data-ch="3"] h2 em { color: #ffb21e; text-shadow: 0 0 16px rgba(255,178,30,.35); font-style: normal; }
+html[data-ch="3"] .hero h1 { color: #e8f2dc; text-shadow: 0 2px 0 #0b1008, 0 0 24px rgba(108,255,120,.2); }
+html[data-ch="3"] .hero h1 .l2 { -webkit-text-stroke: 1.4px #6cff78; text-shadow: none; }
+html[data-ch="3"] .panel { background: linear-gradient(180deg, rgba(24,30,22,.92), rgba(13,17,12,.88)); border-color: rgba(108,255,120,.22); clip-path: none; }
+html[data-ch="3"] .panel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(-45deg, #ffb21e 0 8px, #141812 8px 16px); opacity: .85; }
+html[data-ch="3"] .term::before { display: none; }
+html[data-ch="3"] .panel:hover { border-color: rgba(108,255,120,.7); box-shadow: 0 0 0 1px rgba(108,255,120,.25), 0 0 26px rgba(108,255,120,.12); }
+html[data-ch="3"] .btn { background: #ffb21e; color: #10130c; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); box-shadow: 0 0 22px rgba(255,178,30,.35); letter-spacing: .1em; }
+html[data-ch="3"] .btn:hover, html[data-ch="3"] .btn:focus-visible { background: #6cff78; }
+html[data-ch="3"] .btn.ghost { background: transparent; color: #6cff78; border-color: #6cff78; box-shadow: none; clip-path: none; }
+html[data-ch="3"] .tag::after { content: '· GRID ' attr(data-s); color: #ffb21e; letter-spacing: .2em; }
+html[data-ch="3"] section[data-s]::before { content: attr(data-s); position: absolute; z-index: 0; right: 3vw; top: 50px; pointer-events: none;
+  font: 400 clamp(7rem, 19vw, 16rem)/1 'Black Ops One', Impact, sans-serif; color: rgba(108,255,120,.05); }
+html[data-ch="3"] section[data-s] > .wrap { position: relative; z-index: 1; }
+html[data-ch="3"] .hex-tag { background: #ffb21e; color: #10130c; transform: rotate(-2deg); font-family: 'Black Ops One', Impact, sans-serif; letter-spacing: .1em; box-shadow: 0 6px 20px rgba(255,178,30,.35); }
+html[data-ch="3"] .corner { border-color: #6cff78; box-shadow: 0 0 10px rgba(108,255,120,.6); }
+html[data-ch="3"] .corner.br { border-color: #ffb21e; box-shadow: 0 0 10px rgba(255,178,30,.6); }
+html[data-ch="3"] .ticker { background: repeating-linear-gradient(-45deg, rgba(255,178,30,.08) 0 14px, transparent 14px 28px); border-color: rgba(255,178,30,.4); }
+html[data-ch="3"] .ticker span::after { content: '▲'; color: #ffb21e; }
+html[data-ch="3"] .filters button[aria-pressed="true"] { background: #6cff78; border-color: #6cff78; color: #0c120a; }
+html[data-ch="3"] .bar .fill { background: repeating-linear-gradient(90deg, #6cff78 0 10px, #3fbf4b 10px 12px); box-shadow: 0 0 12px rgba(108,255,120,.6); }
+html[data-ch="3"] .job.lit .dot { background: #ffb21e; border-color: #ffb21e; box-shadow: 0 0 14px rgba(255,178,30,.8); }
+html[data-ch="3"] .tl .line { background: linear-gradient(#6cff78, #ffb21e); }
+html[data-ch="3"] .scan { opacity: .9; background: repeating-linear-gradient(to bottom, rgba(108,255,120,.035) 0 1px, transparent 1px 3px); }
+html[data-ch="3"] .glow-cursor { background: radial-gradient(circle, rgba(108,255,120,.08), transparent 65%); }
 /* CH 04 · Sunrise Summit: warm dawn gradient on headings */
 html[data-ch="4"] h2 em, html[data-ch="4"] .glitch {
   color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text;
@@ -43,8 +83,8 @@ html[data-ch="4"] h2 em, html[data-ch="4"] .glitch {
 }
 html[data-ch="4"] .panel { border-color: rgba(255,158,84,.3); background: linear-gradient(180deg, rgba(30,16,30,.86), rgba(16,9,18,.8)); }
 html[data-ch="3"] .glitch::before, html[data-ch="3"] .glitch::after, html[data-ch="4"] .glitch::before, html[data-ch="4"] .glitch::after { display: none; }
-html[data-ch="3"] .scan, html[data-ch="4"] .scan { opacity: .35; }
-html[data-ch="3"] { --n1: 255, 196, 77; --n2: 255, 84, 110; --n3: 255, 236, 190; }
+html[data-ch="4"] .scan { opacity: .35; }
+html[data-ch="3"] { --n1: 108, 255, 120; --n2: 255, 178, 30; --n3: 220, 255, 200; }
 html[data-ch="4"] { --n1: 255, 158, 84; --n2: 255, 94, 128; --n3: 255, 222, 160; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -481,9 +521,9 @@ footer a { color: var(--c1); text-decoration: none; }
   </div>
 
   <!-- ABOUT -->
-  <section id="about">
+  <section id="about" data-s="A1" data-k="侍">
     <div class="wrap">
-      <div class="tag rv">01 · About</div>
+      <div class="tag rv" data-s="A1" data-k="侍">01 · About</div>
       <h2 class="rv gl">The database <em>comes first</em></h2>
       <div class="about-grid">
         <div class="rv">
@@ -510,9 +550,9 @@ footer a { color: var(--c1); text-decoration: none; }
   </section>
 
   <!-- SERVICES -->
-  <section id="services">
+  <section id="services" data-s="B2" data-k="技">
     <div class="wrap">
-      <div class="tag rv">02 · Services</div>
+      <div class="tag rv" data-s="B2" data-k="技">02 · Services</div>
       <h2 class="rv gl">What I can <em>build</em> for you</h2>
       <div class="svc-grid">
         <article class="panel svc rv"><div class="num">01</div><h3>Database design &amp; T-SQL</h3><p>Schemas, stored procedures and reports built to hold up when someone checks the numbers.</p><div class="chips"><span class="chip">Schema design</span><span class="chip">Stored procs</span><span class="chip">Reporting</span></div></article>
@@ -524,9 +564,9 @@ footer a { color: var(--c1); text-decoration: none; }
   </section>
 
   <!-- SKILLS -->
-  <section id="skills">
+  <section id="skills" data-s="C3" data-k="武">
     <div class="wrap">
-      <div class="tag rv">03 · Skills</div>
+      <div class="tag rv" data-s="C3" data-k="武">03 · Skills</div>
       <h2 class="rv gl">The <em>loadout</em></h2>
       <div class="skills-grid">
         <div class="rv">
@@ -555,9 +595,9 @@ footer a { color: var(--c1); text-decoration: none; }
   </section>
 
   <!-- WORK -->
-  <section id="work">
+  <section id="work" data-s="D4" data-k="作">
     <div class="wrap">
-      <div class="tag rv">04 · Work</div>
+      <div class="tag rv" data-s="D4" data-k="作">04 · Work</div>
       <h2 class="rv gl">Selected <em>work</em></h2>
       <div class="filters rv" role="group" aria-label="Filter projects">
         <button type="button" data-f="all" aria-pressed="true">All</button>
@@ -607,9 +647,9 @@ footer a { color: var(--c1); text-decoration: none; }
   </section>
 
   <!-- EXPERIENCE -->
-  <section id="experience">
+  <section id="experience" data-s="E5" data-k="道">
     <div class="wrap">
-      <div class="tag rv">05 · Experience</div>
+      <div class="tag rv" data-s="E5" data-k="道">05 · Experience</div>
       <h2 class="rv gl">Career <em>log</em></h2>
       <div class="tl" id="tl">
         <div class="line" id="tl-line"></div>
@@ -623,9 +663,9 @@ footer a { color: var(--c1); text-decoration: none; }
   </section>
 
   <!-- CONTACT -->
-  <section id="contact">
+  <section id="contact" data-s="F6" data-k="縁">
     <div class="wrap">
-      <div class="tag rv">06 · Contact</div>
+      <div class="tag rv" data-s="F6" data-k="縁">06 · Contact</div>
       <h2 class="rv gl">Open a <em>connection</em></h2>
       <p class="lead rv">Have a database that needs taming, or an app that needs building? Send me a note. I usually reply within a day.</p>
       <div class="contact-grid">
@@ -697,7 +737,7 @@ footer a { color: var(--c1); text-decoration: none; }
     var n = Math.round(Math.min(220, innerWidth / 5));
     drops = []; for (var i = 0; i < n; i++) drops.push([rnd(0, W), rnd(0, H), rnd(10, 26) * DPR, rnd(7, 15) * DPR]);
     cars = []; for (var k = 0; k < 7; k++) cars.push([rnd(0, W), rnd(.12, .45), rnd(.6, 2.2) * DPR * (Math.random() < .5 ? -1 : 1), Math.random() < .5]);
-    buildForge(); buildStage(); buildSummit();
+    buildRonin(); buildStage(); buildSummit();
   }
   function rgba(c, a) { return 'rgba(' + c + ',' + a + ')'; }
   function drawCity(t, sy) {
@@ -953,10 +993,217 @@ footer a { color: var(--c1); text-decoration: none; }
     });
   }
 
+  /* ---------- CH 02 · Moonlit Ronin: moon, ink mountains, bamboo, sakura, a lone samurai and a katana slash ---------- */
+  var petals = [], inkRidges = [], bamboo = [], blossoms = [], slashT = -9, nextSlash = 3, slash = null;
+  var MOON = (function () {   /* the moon, drawn once: soft disc with faint maria */
+    var c = document.createElement('canvas'); c.width = c.height = 512; var x = c.getContext('2d');
+    var g = x.createRadialGradient(230, 220, 20, 256, 256, 256); g.addColorStop(0, '#f4f5f8'); g.addColorStop(.8, '#d6d9e2'); g.addColorStop(1, '#b8bdcb');
+    x.fillStyle = g; x.beginPath(); x.arc(256, 256, 250, 0, 7); x.fill();
+    [[180, 200, 70, .1], [300, 170, 50, .08], [320, 320, 90, .09], [200, 330, 40, .07], [360, 250, 30, .06]].forEach(function (m) {
+      var mg = x.createRadialGradient(m[0], m[1], 0, m[0], m[1], m[2]); mg.addColorStop(0, 'rgba(120,128,150,' + m[3] + ')'); mg.addColorStop(1, 'rgba(120,128,150,0)');
+      x.fillStyle = mg; x.beginPath(); x.arc(m[0], m[1], m[2], 0, 7); x.fill();
+    });
+    return c;
+  })();
+  var WISP = puff(170, 178, 200, .4);
+  function buildRonin() {
+    var step = 6 * DPR;
+    inkRidges = [['#2b3045', .5, .1], ['#1b1f2e', .6, .09], ['#0f1119', .7, .08]].map(function (R) {
+      var ph = [rnd(0, 9), rnd(0, 9), rnd(0, 9)], ys = [];
+      for (var x = 0; x <= W + step; x += step) { var u = x / W; ys.push(H * (R[1] - R[2] * (.6 * Math.sin(u * 2.6 + ph[0]) + .28 * Math.sin(u * 6.1 + ph[1]) + .12 * Math.abs(Math.sin(u * 15 + ph[2]))))); }
+      return { ys: ys, step: step, col: R[0], base: R[1] };
+    });
+    var n = Math.round(Math.min(90, innerWidth / 14)); petals = [];
+    for (var i = 0; i < n; i++) petals.push({ x: rnd(0, W), y: rnd(0, H), r: rnd(3, 6) * DPR, vx: rnd(.4, 1.2) * DPR, vy: rnd(.4, 1) * DPR, a: rnd(0, 6.3), va: rnd(-.05, .05), f: rnd(0, 6.3), white: Math.random() < .3, kick: 0 });
+    var mobB = innerWidth <= 820, reach = mobB ? 22 : 70, nb = mobB ? 3 : 5;
+    bamboo = []; [0, 1].forEach(function (side) { for (var k = 0; k < nb; k++) bamboo.push({ side: side, x: (side ? W - rnd(4, reach) * DPR : rnd(4, reach) * DPR), w: (mobB ? rnd(4, 7) : rnd(7, 13)) * DPR, seg: rnd(60, 95) * DPR, ph: rnd(0, 6.3), shade: rnd(0, 1) }); });
+    blossoms = []; for (var b = 0; b < 34; b++) { var tt = rnd(0, 1); blossoms.push([tt, rnd(-14, 14) * DPR, rnd(3, 7) * DPR, Math.random() < .25]); }
+  }
+  function branchPt(tt) {   /* point along the cherry branch reaching in from the top-right corner */
+    var x0 = W + 10 * DPR, y0 = H * .02, x1 = W * .62, y1 = H * .2, cxp = W * .82, cyp = H * .2;
+    var u = 1 - tt; return [u * u * x0 + 2 * u * tt * cxp + tt * tt * x1, u * u * y0 + 2 * u * tt * cyp + tt * tt * y1];
+  }
+  function samurai(x, gy, h, t) {   /* lone ronin silhouette: wide straw hat, broad shoulders, hakama, katana at the hip, scarf in the wind */
+    cx.save(); cx.translate(x, gy); cx.scale(h, h); cx.fillStyle = '#03040a'; cx.strokeStyle = '#03040a'; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    var w1 = Math.sin(t * 2.4) * .035, w2 = Math.sin(t * 3.3 + 1.2) * .05;
+    // scarf streaming with the wind
+    cx.beginPath(); cx.moveTo(.03, -.79); cx.bezierCurveTo(.22, -.8 + w1, .4, -.74 - w2, .62, -.8 + w2); cx.lineTo(.58, -.75 + w2 * .6);
+    cx.bezierCurveTo(.4, -.69 - w1, .22, -.73, .04, -.73); cx.closePath(); cx.fill();
+    // hakama: wide at the hem, split between the legs
+    cx.beginPath(); cx.moveTo(-.13, -.46); cx.lineTo(.13, -.46); cx.lineTo(.29, 0); cx.lineTo(.05, 0); cx.lineTo(0, -.2); cx.lineTo(-.05, 0); cx.lineTo(-.29, 0); cx.closePath(); cx.fill();
+    // torso and broad shoulders
+    cx.beginPath(); cx.moveTo(-.06, -.8); cx.quadraticCurveTo(-.22, -.79, -.23, -.7); cx.lineTo(-.15, -.44); cx.lineTo(.15, -.44); cx.lineTo(.23, -.7); cx.quadraticCurveTo(.22, -.79, .06, -.8); cx.closePath(); cx.fill();
+    // arm resting on the hilt
+    cx.lineWidth = .075; cx.beginPath(); cx.moveTo(.2, -.72); cx.lineTo(.24, -.56); cx.lineTo(.2, -.48); cx.stroke();
+    // head and the wide straw hat (kasa)
+    cx.beginPath(); cx.arc(0, -.84, .055, 0, 7); cx.fill();
+    cx.beginPath(); cx.moveTo(-.32, -.86); cx.quadraticCurveTo(-.12, -.93, 0, -1); cx.quadraticCurveTo(.12, -.93, .32, -.86); cx.quadraticCurveTo(0, -.84, -.32, -.86); cx.fill();
+    // katana: hilt forward, long sheath sweeping back
+    cx.lineWidth = .032; cx.beginPath(); cx.moveTo(.14, -.5); cx.lineTo(-.6, -.66); cx.stroke();
+    cx.lineWidth = .045; cx.beginPath(); cx.moveTo(.16, -.495); cx.lineTo(.34, -.455); cx.stroke();
+    cx.lineWidth = .07; cx.beginPath(); cx.moveTo(.155, -.525); cx.lineTo(.17, -.465); cx.stroke();
+    cx.restore();
+  }
+  function drawRonin(t, sy) {
+    sy = Math.min(sy, innerHeight * 1.2);   /* parallax only over the first screen, so nothing drifts away on long pages */
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#04050b'); g.addColorStop(.55, '#0c0f1d'); g.addColorStop(1, '#171a28');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    var mob = innerWidth <= 820, mx = W * (mob ? .8 : .74), my = H * (mob ? .1 : .3) - sy * .05 * DPR, mr = Math.min(W, H) * (mob ? .15 : .19);
+    var mg = cx.createRadialGradient(mx, my, mr * .8, mx, my, mr * 3.2); mg.addColorStop(0, 'rgba(200,210,235,.22)'); mg.addColorStop(1, 'rgba(200,210,235,0)');
+    cx.fillStyle = mg; cx.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
+    cx.globalAlpha = .82; cx.drawImage(MOON, mx - mr, my - mr, mr * 2, mr * 2); cx.globalAlpha = 1;
+    for (var wv = 0; wv < 3; wv++) { var wx = ((t * (8 + wv * 5) * DPR + wv * W * .4) % (W + mr * 4)) - mr * 2, wy = my + (wv - 1) * mr * .45; cx.drawImage(WISP, wx - mr * 1.6, wy - mr * .22, mr * 3.2, mr * .44); }
+    inkRidges.forEach(function (R, li) {
+      var off = sy * (.03 + li * .04) * DPR;
+      cx.beginPath(); cx.moveTo(0, H); for (var i = 0; i < R.ys.length; i++) cx.lineTo(i * R.step, R.ys[i] + off); cx.lineTo(W, H); cx.closePath(); cx.fillStyle = R.col; cx.fill();
+      if (li === 0) {   /* a pagoda on the far ridge */
+        var px = W * .2, pi = Math.round(px / R.step), py = R.ys[Math.min(pi, R.ys.length - 1)] + off, s2 = 26 * DPR;
+        cx.fillStyle = R.col;
+        for (var tier = 0; tier < 4; tier++) { var ty = py - tier * s2 * .62, tw = s2 * (1.1 - tier * .2); cx.fillRect(px - tw * .32, ty - s2 * .5, tw * .64, s2 * .5); cx.beginPath(); cx.moveTo(px - tw * .75, ty - s2 * .45); cx.quadraticCurveTo(px, ty - s2 * .72, px + tw * .75, ty - s2 * .45); cx.lineTo(px + tw * .5, ty - s2 * .6); cx.lineTo(px - tw * .5, ty - s2 * .6); cx.closePath(); cx.fill(); }
+        cx.fillRect(px - 1 * DPR, py - s2 * 3.3, 2 * DPR, s2 * .8);
+      }
+      var mist = cx.createLinearGradient(0, H * (R.base - .02) + off, 0, H * (R.base + .12) + off); mist.addColorStop(0, 'rgba(190,200,225,0)'); mist.addColorStop(1, 'rgba(190,200,225,.1)');
+      cx.fillStyle = mist; cx.fillRect(0, H * (R.base - .02) + off, W, H * .14);
+    });
+    // the cliff and the lone samurai
+    var cliffX = W * (mob ? .5 : .52), gy = H * .87 - sy * .06 * DPR, sh = Math.min(H * .17, 160 * DPR);
+    cx.fillStyle = '#04050a'; cx.beginPath(); cx.moveTo(cliffX - W * .2, H); cx.lineTo(cliffX - W * .07, gy + sh * .12); cx.lineTo(cliffX - sh * .3, gy); cx.lineTo(cliffX + sh * .35, gy + sh * .02); cx.lineTo(cliffX + W * .05, gy + sh * .25); cx.lineTo(cliffX + W * .16, H); cx.closePath(); cx.fill();
+    samurai(cliffX, gy + 1, sh, t);
+    // bamboo at both edges, swaying
+    bamboo.forEach(function (b) {
+      var sway = Math.sin(t * .8 + b.ph) * 10 * DPR, col = b.shade > .5 ? '#0e1712' : '#08100b';
+      cx.strokeStyle = col; cx.lineWidth = b.w; cx.lineCap = 'butt';
+      cx.beginPath(); cx.moveTo(b.x, H); cx.quadraticCurveTo(b.x, H * .4, b.x + sway, -20); cx.stroke();
+      cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = b.w * 1.15;
+      for (var y = H - b.seg; y > 0; y -= b.seg) { var k = 1 - y / H, xx = b.x + sway * k * k; cx.beginPath(); cx.moveTo(xx - b.w * .58, y); cx.lineTo(xx + b.w * .58, y); cx.stroke(); }
+      cx.fillStyle = col;
+      for (var ly = H * .15; ly < H * .7; ly += b.seg * 1.6) { var kk = 1 - ly / H, lx = b.x + sway * kk * kk, dir = b.side ? -1 : 1;
+        var LL = mob ? .5 : 1; cx.beginPath(); cx.moveTo(lx, ly); cx.quadraticCurveTo(lx + dir * 26 * LL * DPR, ly - 10 * DPR + sway * .3, lx + dir * 50 * LL * DPR, ly + 4 * DPR); cx.quadraticCurveTo(lx + dir * 24 * LL * DPR, ly + 2 * DPR, lx, ly); cx.fill(); }
+    });
+    // cherry branch from the top-right corner
+    cx.strokeStyle = '#06070c'; cx.lineCap = 'round';
+    cx.lineWidth = 7 * DPR; cx.beginPath(); var b0 = branchPt(0); cx.moveTo(b0[0], b0[1]); for (var q = .05; q <= 1.001; q += .05) { var bp = branchPt(q); cx.lineTo(bp[0], bp[1] + Math.sin(t * .6 + q * 3) * 2 * DPR * q); } cx.stroke();
+    blossoms.forEach(function (bl) { var bp = branchPt(bl[0]); cx.fillStyle = bl[3] ? 'rgba(255,255,255,.85)' : 'rgba(255,183,200,.85)'; cx.beginPath(); cx.arc(bp[0] + bl[1], bp[1] + bl[1] * .6 + Math.sin(t * .6 + bl[0] * 3) * 2 * DPR * bl[0], bl[2], 0, 7); cx.fill(); });
+    // katana slash
+    if (t > nextSlash && !reduce) { var ang = rnd(-.5, -.25); slash = { x0: -W * .1, y0: H * rnd(.35, .75), ang: ang }; slashT = t; nextSlash = t + rnd(6, 10);
+      petals.forEach(function (pp) { pp.kick = rnd(4, 9) * DPR; }); }
+    var sa = t - slashT;
+    if (slash && sa < .6) {
+      var len = W * 1.3, prog = Math.min(1, sa / .18), fade = sa < .18 ? 1 : 1 - (sa - .18) / .42;
+      var ex = slash.x0 + Math.cos(slash.ang) * len * prog, ey = slash.y0 + Math.sin(slash.ang) * len * prog;
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      cx.strokeStyle = 'rgba(200,32,48,' + (.5 * fade) + ')'; cx.lineWidth = 9 * DPR; cx.beginPath(); cx.moveTo(slash.x0, slash.y0 + 4 * DPR); cx.lineTo(ex, ey + 4 * DPR); cx.stroke();
+      cx.strokeStyle = 'rgba(255,255,255,' + fade + ')'; cx.shadowColor = '#dfe6ff'; cx.shadowBlur = 20 * DPR; cx.lineWidth = 2.4 * DPR; cx.beginPath(); cx.moveTo(slash.x0, slash.y0); cx.lineTo(ex, ey); cx.stroke();
+      cx.restore();
+      if (sa < .12) { cx.fillStyle = 'rgba(230,235,255,' + (.12 * (1 - sa / .12)) + ')'; cx.fillRect(0, 0, W, H); }
+    }
+    // sakura petals on the wind
+    petals.forEach(function (p) {
+      p.x += p.vx + p.kick; p.y += p.vy + Math.sin(t + p.f) * .4 * DPR - p.kick * .3; p.a += p.va + p.kick * .01; p.f += .03; p.kick *= .94;
+      if (p.x > W + 20 || p.y > H + 20) { if (Math.random() < .5) { p.x = -20; p.y = rnd(0, H); } else { p.x = rnd(0, W); p.y = -20; } }
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, .45 + .4 * Math.abs(Math.cos(p.f)));
+      cx.fillStyle = p.white ? 'rgba(250,245,248,.8)' : 'rgba(255,176,196,.8)';
+      cx.beginPath(); cx.ellipse(0, 0, p.r, p.r * .62, 0, 0, 7); cx.fill(); cx.restore();
+    });
+    var fg = cx.createLinearGradient(0, H * .82, 0, H); fg.addColorStop(0, 'rgba(160,170,200,0)'); fg.addColorStop(1, 'rgba(160,170,200,.1)');
+    cx.fillStyle = fg; cx.fillRect(0, H * .82, W, H * .18);
+  }
+
+  /* ---------- CH 03 · Command Center: tactical map, radar sweep, patrolling tanks, artillery strikes ---------- */
+  var TERRAIN = null, tanks = [], blips = [], strike = null, nextStrike = 4, jet = null, nextJet = 9, scorch = [];
+  function buildRTS() {
+    TERRAIN = document.createElement('canvas'); TERRAIN.width = W; TERRAIN.height = H; var x = TERRAIN.getContext('2d');
+    x.fillStyle = '#141b11'; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 40; i++) { var px = rnd(0, W), py = rnd(0, H), pr = rnd(60, 220) * DPR, g = x.createRadialGradient(px, py, 0, px, py, pr), lt = Math.random() < .5;
+      g.addColorStop(0, lt ? 'rgba(52,66,38,.55)' : 'rgba(6,9,5,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - pr, py - pr, pr * 2, pr * 2); }
+    x.strokeStyle = 'rgba(140,190,110,.16)'; x.lineWidth = 1 * DPR;   // contour lines around a few hills
+    for (var h = 0; h < 4; h++) { var hx = rnd(.1, .9) * W, hy = rnd(.1, .9) * H, ph = rnd(0, 9);
+      for (var ring = 1; ring < 8; ring++) { x.beginPath(); for (var a = 0; a <= 6.3; a += .1) { var rr = ring * 22 * DPR * (1 + .25 * Math.sin(a * 3 + ph + ring * .4)); x.lineTo(hx + Math.cos(a) * rr * 1.3, hy + Math.sin(a) * rr); } x.closePath(); x.stroke(); } }
+    x.strokeStyle = '#0d2027'; x.lineWidth = 26 * DPR; x.lineCap = 'round';   // river
+    x.beginPath(); x.moveTo(-40, H * .15); x.bezierCurveTo(W * .3, H * .35, W * .2, H * .75, W * .55, H * .85); x.bezierCurveTo(W * .8, H * .95, W * .9, H * .6, W + 40, H * .7); x.stroke();
+    x.strokeStyle = 'rgba(90,150,170,.25)'; x.lineWidth = 2 * DPR; x.stroke();
+    x.strokeStyle = 'rgba(170,150,100,.35)'; x.lineWidth = 3 * DPR; x.setLineDash([10 * DPR, 7 * DPR]);   // dirt roads
+    x.beginPath(); x.moveTo(W * .05, H); x.lineTo(W * .35, H * .45); x.lineTo(W * .8, H * .3); x.lineTo(W, H * .1); x.moveTo(W * .35, H * .45); x.lineTo(W * .2, 0); x.stroke(); x.setLineDash([]);
+    var bx = W * .8, by = H * .3;   // a small base
+    [[0, 0, 70, 50], [-90, 30, 50, 40], [40, 70, 60, 36], [-40, -70, 44, 44]].forEach(function (b) {
+      x.fillStyle = '#26301f'; x.fillRect(bx + b[0] * DPR, by + b[1] * DPR, b[2] * DPR, b[3] * DPR);
+      x.fillStyle = '#323f28'; x.fillRect(bx + (b[0] + 5) * DPR, by + (b[1] + 5) * DPR, (b[2] - 10) * DPR, (b[3] - 10) * DPR);
+      x.strokeStyle = 'rgba(108,255,120,.25)'; x.lineWidth = 1 * DPR; x.strokeRect(bx + b[0] * DPR, by + b[1] * DPR, b[2] * DPR, b[3] * DPR); });
+    var gs = 90 * DPR; x.strokeStyle = 'rgba(108,255,120,.07)'; x.lineWidth = 1;   // coordinate grid
+    x.beginPath(); for (var gx = 0; gx < W; gx += gs) { x.moveTo(gx, 0); x.lineTo(gx, H); } for (var gy = 0; gy < H; gy += gs) { x.moveTo(0, gy); x.lineTo(W, gy); } x.stroke();
+    x.fillStyle = 'rgba(108,255,120,.35)'; x.font = (10 * DPR) + 'px monospace';
+    for (var c = 0; c * gs < W; c++) x.fillText(String.fromCharCode(65 + c % 26), c * gs + 4 * DPR, 82 * DPR);
+    for (var r = 1; r * gs < H; r++) x.fillText(String(r), 4 * DPR, r * gs - 4 * DPR);
+    var routes = [[[.1, .9], [.35, .5], [.6, .4], [.35, .5]], [[.8, .45], [.65, .6], [.5, .55], [.7, .38]], [[.25, .2], [.45, .3], [.3, .4]], [[.9, .8], [.7, .75], [.6, .9]], [[.15, .6], [.25, .75], [.4, .65]], [[.55, .15], [.7, .2], [.6, .28]]];
+    tanks = routes.map(function (rt, i) { return { pts: rt, seg: 0, u: rnd(0, 1), spd: rnd(.0015, .003), sel: i < 2, hp: rnd(.55, 1), ang: 0, tur: rnd(0, 6) }; });
+    blips = []; for (var bl = 0; bl < 14; bl++) { var ba = rnd(0, 6.3), bd = rnd(.15, .95); blips.push({ a: ba, d: bd, lit: 0 }); }
+    scorch = [];
+  }
+  function tank(t0) {
+    var a = t0.pts[t0.seg], b = t0.pts[(t0.seg + 1) % t0.pts.length];
+    t0.u += t0.spd; if (t0.u >= 1) { t0.u = 0; t0.seg = (t0.seg + 1) % t0.pts.length; }
+    var x = (a[0] + (b[0] - a[0]) * t0.u) * W, y = (a[1] + (b[1] - a[1]) * t0.u) * H, ang = Math.atan2((b[1] - a[1]) * H, (b[0] - a[0]) * W);
+    t0.ang += (ang - t0.ang) * .1; t0.tur += .01;
+    var s2 = (innerWidth > 820 ? 13 : 9) * DPR;
+    cx.save(); cx.translate(x, y); cx.rotate(t0.ang);
+    cx.fillStyle = '#0b0f09'; cx.fillRect(-s2 * 1.3, -s2, s2 * 2.6, s2 * 2);
+    cx.fillStyle = '#5d6e43'; cx.fillRect(-s2 * 1.1, -s2 * .75, s2 * 2.2, s2 * 1.5);
+    cx.rotate(Math.sin(t0.tur) * .6); cx.fillStyle = '#7e915a'; cx.beginPath(); cx.arc(0, 0, s2 * .55, 0, 7); cx.fill();
+    cx.fillRect(0, -s2 * .14, s2 * 1.6, s2 * .28); cx.restore();
+    if (t0.sel) {
+      var bs = s2 * 2; cx.strokeStyle = 'rgba(160,255,160,.9)'; cx.lineWidth = 1.4 * DPR; cx.beginPath();
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) { cx.moveTo(x + c[0] * bs, y + c[1] * bs - c[1] * bs * .4); cx.lineTo(x + c[0] * bs, y + c[1] * bs); cx.lineTo(x + c[0] * bs - c[0] * bs * .4, y + c[1] * bs); });
+      cx.stroke();
+      cx.fillStyle = 'rgba(0,0,0,.7)'; cx.fillRect(x - bs, y - bs - 7 * DPR, bs * 2, 4 * DPR);
+      cx.fillStyle = t0.hp > .6 ? '#6cff78' : '#ffb21e'; cx.fillRect(x - bs, y - bs - 7 * DPR, bs * 2 * t0.hp, 4 * DPR);
+    }
+  }
+  function drawRTS(t, sy) {
+    if (!TERRAIN || TERRAIN.width !== W) buildRTS();
+    sy = Math.min(sy, innerHeight * 1.2);
+    cx.drawImage(TERRAIN, 0, -sy * .04 * DPR);
+    scorch.forEach(function (sc) { var g = cx.createRadialGradient(sc[0], sc[1], 0, sc[0], sc[1], sc[2]); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(sc[0] - sc[2], sc[1] - sc[2], sc[2] * 2, sc[2] * 2); });
+    tanks.forEach(tank);
+    // jet flyover with a dashed flight path
+    if (t > nextJet && !jet && !reduce) { jet = { t: t, y: rnd(.15, .6) * H, dir: Math.random() < .5 ? 1 : -1 }; nextJet = t + rnd(10, 16); }
+    if (jet) { var jp = (t - jet.t) / 3.2; if (jp > 1) jet = null; else {
+      var jx = jet.dir > 0 ? -60 * DPR + (W + 120 * DPR) * jp : W + 60 * DPR - (W + 120 * DPR) * jp, jy = jet.y - jp * H * .15;
+      cx.strokeStyle = 'rgba(108,255,120,.3)'; cx.setLineDash([6 * DPR, 6 * DPR]); cx.beginPath(); cx.moveTo(jet.dir > 0 ? -60 : W + 60, jet.y); cx.lineTo(jx, jy); cx.stroke(); cx.setLineDash([]);
+      cx.save(); cx.translate(jx, jy); cx.rotate(Math.atan2(-H * .15, jet.dir * (W + 120 * DPR)) + (jet.dir < 0 ? Math.PI : 0)); cx.fillStyle = 'rgba(0,0,0,.75)';
+      var js = 14 * DPR; cx.beginPath(); cx.moveTo(js * 1.4, 0); cx.lineTo(-js, -js); cx.lineTo(-js * .5, 0); cx.lineTo(-js, js); cx.closePath(); cx.fill(); cx.restore(); } }
+    // artillery strike: target lock, then impact
+    if (t > nextStrike && !strike && !reduce) { strike = { t: t, x: rnd(.15, .85) * W, y: rnd(.25, .85) * H }; nextStrike = t + rnd(7, 11); }
+    if (strike) { var sa = t - strike.t;
+      if (sa < 1.1) { var rr2 = (36 - sa * 18) * DPR; cx.save(); cx.translate(strike.x, strike.y); cx.rotate(sa * 3); cx.strokeStyle = 'rgba(255,70,60,' + (.5 + .5 * Math.sin(sa * 30)) + ')'; cx.lineWidth = 2 * DPR;
+        cx.beginPath(); cx.arc(0, 0, rr2, 0, 7); cx.stroke(); for (var q = 0; q < 4; q++) { cx.rotate(Math.PI / 2); cx.beginPath(); cx.moveTo(rr2 * .5, 0); cx.lineTo(rr2 * 1.5, 0); cx.stroke(); } cx.restore();
+        cx.fillStyle = 'rgba(255,90,80,.9)'; cx.font = (10 * DPR) + 'px monospace'; cx.fillText('TARGET LOCKED', strike.x + 30 * DPR, strike.y - 24 * DPR); }
+      else if (sa < 2.4) { var e = (sa - 1.1) / 1.3, er = (10 + e * 90) * DPR;
+        if (e < .15) { cx.fillStyle = 'rgba(255,220,160,' + (.18 * (1 - e / .15)) + ')'; cx.fillRect(0, 0, W, H); }
+        var eg = cx.createRadialGradient(strike.x, strike.y, 0, strike.x, strike.y, er); eg.addColorStop(0, 'rgba(255,240,200,' + (1 - e) + ')'); eg.addColorStop(.4, 'rgba(255,150,40,' + (.9 * (1 - e)) + ')'); eg.addColorStop(1, 'rgba(255,60,20,0)');
+        cx.fillStyle = eg; cx.fillRect(strike.x - er, strike.y - er, er * 2, er * 2);
+        cx.strokeStyle = 'rgba(255,200,120,' + (1 - e) + ')'; cx.lineWidth = 2 * DPR; cx.beginPath(); cx.arc(strike.x, strike.y, er * 1.3, 0, 7); cx.stroke(); }
+      else { scorch.push([strike.x, strike.y, 40 * DPR]); if (scorch.length > 5) scorch.shift(); strike = null; } }
+    // radar
+    var mob = innerWidth <= 820, rx = W * (mob ? .5 : .8), ry = H * (mob ? .78 : .74), R = Math.min(W, H) * (mob ? .3 : .26), sw = (t * 1.2) % (Math.PI * 2);
+    cx.save(); cx.beginPath(); cx.arc(rx, ry, R, 0, 7); cx.clip();
+    cx.fillStyle = 'rgba(4,20,8,.55)'; cx.fillRect(rx - R, ry - R, R * 2, R * 2);
+    for (var k = 0; k < 28; k++) { var a0 = sw - k * .035; cx.fillStyle = 'rgba(108,255,120,' + (.22 * (1 - k / 28)) + ')'; cx.beginPath(); cx.moveTo(rx, ry); cx.arc(rx, ry, R, a0 - .036, a0); cx.closePath(); cx.fill(); }
+    blips.forEach(function (bl) { var diff = (sw - bl.a + Math.PI * 4) % (Math.PI * 2); if (diff < .08) bl.lit = 1; bl.lit *= .985;
+      if (bl.lit > .02) { cx.fillStyle = 'rgba(160,255,160,' + bl.lit + ')'; cx.beginPath(); cx.arc(rx + Math.cos(bl.a) * bl.d * R, ry + Math.sin(bl.a) * bl.d * R, 3 * DPR, 0, 7); cx.fill(); } });
+    cx.restore();
+    cx.strokeStyle = 'rgba(108,255,120,.35)'; cx.lineWidth = 1 * DPR;
+    for (var rg = 1; rg <= 3; rg++) { cx.beginPath(); cx.arc(rx, ry, R * rg / 3, 0, 7); cx.stroke(); }
+    cx.beginPath(); cx.moveTo(rx - R, ry); cx.lineTo(rx + R, ry); cx.moveTo(rx, ry - R); cx.lineTo(rx, ry + R); cx.stroke();
+    // fog of war at the edges
+    var fog = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .72); fog.addColorStop(0, 'rgba(0,0,0,0)'); fog.addColorStop(1, 'rgba(0,0,0,.82)');
+    cx.fillStyle = fog; cx.fillRect(0, 0, W, H);
+  }
+
   /* ---------- scene switcher: each channel has its own world; a short crossfade between them ---------- */
   var buf = document.createElement('canvas'), bctx = buf.getContext('2d'), mainCtx = cx;
-  var SCENES = { city: drawCity, forge: drawForge, stage: drawStage, summit: drawSummit };
-  function sceneFor(i) { return ['city', 'forge', 'stage', 'summit'][i] || 'city'; }
+  var SCENES = { city: drawCity, ronin: drawRonin, rts: drawRTS, summit: drawSummit };
+  function sceneFor(i) { return ['city', 'ronin', 'rts', 'summit'][i] || 'city'; }
   var activeScene = null, prevScene = null, transStart = 0;
   function paint(name, ctx, t, sy) { cx = ctx; SCENES[name](t, sy); cx = mainCtx; }
   function frame(now) {
